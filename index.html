@@ -2,88 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Going Once</title>
 <meta name="description" content="A live auction for one box of Liwa dates, on every phone at the festival.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
 <div id="landing">
-  <header class="hero">
-    <div class="hero-photo"></div>
+  <header class="hero" id="top">
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="img/box-of-dates-poster.jpg" aria-hidden="true" tabindex="-1">
+      <source src="media/box-of-dates.mp4" type="video/mp4">
+    </video>
     <div class="hero-inner">
-      <div class="hero-copy">
-        <p class="wordmark">Going Once</p>
-        <h1>One box of Liwa dates. The whole festival bidding.</h1>
-        <p class="hero-body">A Liwa farmer told a reporter the factory paid him Dh6 a kilo. At last year's Al Dhafra auction, dates averaged Dh71 a kilo, and the bidders were the people in the tent. This puts the lot on every phone in the crowd.</p>
-        <a class="pill" href="#run">Open a real lot <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="hero-lot" id="practice"></div>
+      <h1>Going Once</h1>
+      <p class="hero-line">One box of Liwa dates. The whole festival bidding.</p>
+      <form class="hero-form" id="hero-form" autocomplete="off">
+        <label for="hero-name">Your first name</label>
+        <div class="hero-row">
+          <input id="hero-name" type="text" maxlength="20" placeholder="Type it here" autocapitalize="words" autocomplete="given-name">
+          <button class="pill solid" type="submit" id="hero-bid">Bid Dh18</button>
+        </div>
+      </form>
     </div>
   </header>
 
-  <section class="run" id="run">
-    <div class="run-inner">
-      <div class="run-copy">
-        <h2>Run one in the room.</h2>
-        <p>Name the box and who is selling it. You get a code for the room to scan. When they are in, you start the clock.</p>
-        <p>Bidding opens at what the factory would pay, so every bid after the first is money the seller would not have had.</p>
-      </div>
-      <form class="lot-form" id="lot-form" novalidate>
-        <label for="f-title">What is in the box</label>
-        <input id="f-title" name="title" type="text" maxlength="20" value="Khalas dates" autocomplete="off" required>
-        <div class="form-row">
-          <div>
-            <label for="f-kilos">Kilos</label>
-            <input id="f-kilos" name="kilos" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" value="3" required>
-          </div>
-          <div>
-            <label for="f-open">Opening bid, Dh</label>
-            <input id="f-open" name="openingBid" type="number" inputmode="numeric" min="1" max="100000" step="1" value="18" required>
-          </div>
+  <section class="stage" id="room-demo">
+    <div class="stage-head">
+      <h2>Take a seat in the room.</h2>
+      <p>The big screen is the hall. The middle phone is yours, so bid on it. The two phones either side belong to two simulated bidders.</p>
+    </div>
+    <div class="scene">
+      <div class="scene-hall">
+        <div class="device hall-frame"><div id="hall-practice"></div></div>
+        <div class="scene-note">
+          <p>Bidding opens at what the factory would pay for this box. Everything above that is money the seller would not have had.</p>
+          <button class="pill dark-line" id="run-again" type="button" hidden>Run it again</button>
         </div>
-        <label for="f-seller">Who is selling it</label>
-        <input id="f-seller" name="seller" type="text" maxlength="40" placeholder="The farm or family" autocomplete="off" required>
-        <fieldset>
-          <legend>How long the bidding runs</legend>
-          <label class="choice"><input type="radio" name="seconds" value="60"><span>1 minute</span></label>
-          <label class="choice"><input type="radio" name="seconds" value="120" checked><span>2 minutes</span></label>
-          <label class="choice"><input type="radio" name="seconds" value="300"><span>5 minutes</span></label>
-        </fieldset>
-        <p class="form-note">No money is taken on this page. The winner pays the seller in person. First names and bids pass through a public relay, ntfy.sh, so the room can see them live, and stay there about 12 hours.</p>
-        <button class="pill solid" type="submit">Open the lot</button>
-        <p class="form-error" id="form-error" role="alert" hidden></p>
-      </form>
+      </div>
+      <div class="phones">
+        <div class="device phone-frame side left" aria-hidden="true" inert><div id="phone-two"></div></div>
+        <div class="device phone-frame main"><div id="phone-me"></div></div>
+        <div class="device phone-frame side right" aria-hidden="true" inert><div id="phone-three"></div></div>
+      </div>
+    </div>
+    <div class="tray">
+      <div class="tray-copy">
+        <h2>When the hammer falls, it prints.</h2>
+        <p>One slip of paper for the lot. Tilt it, turn it over to see every bid in order, and keep the record.</p>
+      </div>
+      <div class="tray-slip" id="slip-practice"></div>
+    </div>
+  </section>
+
+  <section class="prices" id="prices">
+    <div class="prices-inner">
+      <h2>One kilo. Two prices.</h2>
+      <p class="prices-lede">A Liwa farmer said the factory paid him Dh6 for a kilo of dates. At last year's Al Dhafra auction a kilo averaged Dh71. Each date below is one dirham.</p>
+      <div class="piles" id="piles">
+        <figure class="pile" data-n="6" data-cols="3">
+          <div class="pile-dates"></div>
+          <figcaption><b>Dh6</b> from the factory</figcaption>
+        </figure>
+        <figure class="pile" data-n="71" data-cols="12">
+          <div class="pile-dates"></div>
+          <figcaption><b>Dh71</b> at the auction</figcaption>
+        </figure>
+      </div>
+      <p class="prices-after">The same kilo, almost twelve times the pile. That gap is what a room of bidders is for.</p>
+    </div>
+  </section>
+
+  <section class="open" id="run">
+    <div class="open-inner">
+      <div class="open-copy">
+        <h2>Open one yourself.</h2>
+        <p>This is the same slip. Fill it in and it is the lot: the room scans a code, you start the clock.</p>
+      </div>
+      <div id="slip-form"></div>
     </div>
   </section>
 
   <footer class="close">
-    <p class="close-line">Every bid above the first is money the farm would not have had.</p>
-    <nav class="close-links" aria-label="More">
-      <a href="evidence.html">Evidence and sources</a>
-      <a href="https://github.com/EchoRover/going-once">Code</a>
-    </nav>
+    <div class="close-photo" role="img" aria-label="Rows of date palms with bags tied over the fruit"></div>
+    <div class="close-body">
+      <p class="close-line">Every bid above the first is money the farm would not have had.</p>
+      <nav class="close-links" aria-label="More">
+        <a href="evidence.html">Evidence and sources</a>
+        <a href="https://github.com/EchoRover/going-once">Code</a>
+      </nav>
+    </div>
   </footer>
 </div>
 
 <main id="room" hidden>
-  <a class="room-home" href="./">Going Once</a>
-  <div class="room-inner">
-    <div id="room-lot"></div>
-    <aside class="host" id="host" hidden>
-      <div class="host-qr" id="host-qr"></div>
-      <p class="host-scan">Scan to bid.</p>
-      <p class="host-local" id="host-local" hidden>This code points at this computer. Phones can scan it once the page is published.</p>
-      <p class="host-people" id="host-people" aria-live="polite"></p>
-      <button class="pill solid" id="host-start" type="button" hidden>Start the bidding</button>
-      <button class="pill dark-line" id="host-save" type="button" hidden>Save the record</button>
-      <a class="pill dark-line" id="host-again" href="./#run" hidden>Open another lot</a>
-    </aside>
-  </div>
+  <div id="room-stage"></div>
 </main>
 
 <script src="js/data.js"></script>
@@ -91,6 +108,9 @@
 <script src="js/relay.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/lot.js"></script>
+<script src="js/slip.js"></script>
+<script src="js/hall.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

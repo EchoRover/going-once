@@ -24,58 +24,137 @@ function lotIdFromHash() {
   return match ? match[1] : "";
 }
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function seeded(seed) {
+  let value = seed;
+  return () => {
+    value = (value * 1664525 + 1013904223) % 4294967296;
+    return value / 4294967296;
+  };
+}
+
+function buildPiles() {
+  const random = seeded(7);
+  document.querySelectorAll(".pile").forEach((pile) => {
+    const holder = pile.querySelector(".pile-dates");
+    const count = Number(pile.dataset.n);
+    pile.style.setProperty("--cols", pile.dataset.cols);
+    for (let i = 0; i < count; i += 1) {
+      const date = document.createElement("img");
+      date.src = `img/date-${1 + Math.floor(random() * 4)}.webp`;
+      date.alt = "";
+      date.decoding = "async";
+      date.loading = "lazy";
+      date.style.setProperty("--r", `${Math.round(random() * 150 - 75)}deg`);
+      date.style.setProperty("--i", String(i));
+      date.style.setProperty("--dx", `${Math.round(random() * 14 - 7)}%`);
+      holder.appendChild(date);
+    }
+  });
+  const piles = el("piles");
+  if (!("IntersectionObserver" in window) || reduceMotion) {
+    piles.classList.add("in");
+    return;
+  }
+  new IntersectionObserver((entries, observer) => {
+    if (entries.some((entry) => entry.isIntersecting)) {
+      piles.classList.add("in");
+      observer.disconnect();
+    }
+  }, { threshold: 0.25 }).observe(piles);
+}
+
 function startLanding() {
-  let view = null;
-  const session = startPractice(PRACTICE_LOT, DEVICE, () => view && view.render());
-  view = mountLot(el("practice"), session, {
+  let practiceName = "";
+  const rivals = [
+    { device: "practice-2", label: "Bidder 2" },
+    { device: "practice-3", label: "Bidder 3" },
+  ];
+  const views = [];
+  const render = () => views.forEach((view) => view.render());
+  const session = startPractice(PRACTICE_LOT, DEVICE, render);
+
+  const hall = mountHall(el("hall-practice"), session, { practice: true, host: false, device: DEVICE });
+  const me = mountPhone(el("phone-me"), session, {
+    mode: window.matchMedia("(max-width: 900px)").matches ? "flow" : "frame",
     practice: true,
-    rows: 4,
-    host: false,
     device: DEVICE,
-    name: () => "You",
+    vibrate: true,
+    name: () => practiceName || "You",
     setName: () => {},
   });
+  const left = mountPhone(el("phone-two"), session, { mode: "frame", practice: true, inert: true, showBar: true, device: rivals[0].device, label: rivals[0].label, name: () => rivals[0].label, setName: () => {} });
+  const right = mountPhone(el("phone-three"), session, { mode: "frame", practice: true, inert: true, showBar: true, device: rivals[1].device, label: rivals[1].label, name: () => rivals[1].label, setName: () => {} });
+  views.push(hall, me, left, right);
 
-  const form = el("lot-form");
-  const kilos = el("f-kilos");
-  const opening = el("f-open");
-  let openingTouched = false;
-  opening.addEventListener("input", () => { openingTouched = true; });
-  kilos.addEventListener("input", () => {
-    if (!openingTouched && Number(kilos.value) > 0) opening.value = Math.max(1, Math.round(Number(kilos.value) * FACTORY_DH_PER_KG));
+  const slip = mountSlip(el("slip-practice"), { code: "Practice", practice: true, save: true, onSave: () => saveRecord(readAuction(session.events()), session.now(), "practice") });
+  const slipTimer = setInterval(() => {
+    const state = readAuction(session.events());
+    if (state.lot) slip.update(slipOf(state, session.now()));
+  }, 250);
+
+  const again = el("run-again");
+  setInterval(() => {
+    const state = readAuction(session.events());
+    const phase = phaseAt(state, session.now());
+    again.hidden = !(phase === "sold" || phase === "unsold");
+  }, 400);
+  again.addEventListener("click", () => {
+    session.reset();
+    slip.reset();
+    again.hidden = true;
+    render();
   });
 
-  form.addEventListener("submit", async (event) => {
+  let scrolled = false;
+  setInterval(() => {
+    const state = readAuction(session.events());
+    const phase = phaseAt(state, session.now());
+    if (phase === "live") scrolled = false;
+    if ((phase === "sold" || phase === "unsold") && !scrolled) {
+      scrolled = true;
+      setTimeout(() => {
+        const tray = document.querySelector(".tray");
+        const box = tray.getBoundingClientRect();
+        if (box.top > window.innerHeight * 0.35 && box.top < window.innerHeight * 2.2) tray.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      }, 3200);
+    }
+  }, 400);
+
+  const heroForm = el("hero-form");
+  const heroName = el("hero-name");
+  heroName.addEventListener("input", () => {
+    const name = cleanName(heroName.value);
+    el("hero-bid").textContent = name ? `Bid Dh${PRACTICE_LOT.openingBid} as ${name}` : `Bid Dh${PRACTICE_LOT.openingBid}`;
+  });
+  heroForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const error = el("form-error");
-    const data = new FormData(form);
-    const lot = cleanLot({
-      title: data.get("title"),
-      seller: data.get("seller"),
-      kilos: Number(data.get("kilos")),
-      openingBid: Number(data.get("openingBid")),
-      seconds: Number(data.get("seconds")),
-    });
-    error.hidden = true;
-    if (!lot) {
-      error.textContent = "Fill in what is in the box, its weight, a whole-dirham opening bid and who is selling it.";
-      error.hidden = false;
-      return;
+    practiceName = cleanName(heroName.value);
+    document.getElementById("room-demo").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    const state = readAuction(session.events());
+    const phase = phaseAt(state, session.now());
+    if (phase === "sold" || phase === "unsold") {
+      session.reset();
+      slip.reset();
     }
-    const button = form.querySelector("button[type=submit]");
-    button.disabled = true;
-    const id = newId(10);
-    const relay = startRelay(id, () => {});
-    const sent = await relay.send({ type: "open", lot, device: DEVICE });
-    button.disabled = false;
-    if (!sent) {
-      error.textContent = "The relay could not be reached. Check the connection and try again.";
-      error.hidden = false;
-      return;
-    }
-    store("go-host-" + id, "1");
-    location.hash = "lot=" + id;
+    if (practiceName) await session.send({ type: "join", name: practiceName, device: DEVICE });
+    setTimeout(() => me.bid(me.nextAmount()), reduceMotion ? 0 : 700);
   });
+
+  buildPiles();
+  mountSlipForm(el("slip-form"), {
+    onOpen: async (lot) => {
+      const id = newId(10);
+      const relay = startRelay(id, () => {});
+      const sent = await relay.send({ type: "open", lot, device: DEVICE });
+      if (!sent) return false;
+      store("go-host-" + id, "1");
+      location.hash = "lot=" + id;
+      return true;
+    },
+  });
+  return slipTimer;
 }
 
 function startRoom(id) {
@@ -85,54 +164,23 @@ function startRoom(id) {
   const host = stored("go-host-" + id) === "1";
   let view = null;
   const session = startRelay(id, () => view && view.render());
-  let latest = null;
-
+  const link = location.origin + location.pathname + "#lot=" + id;
   if (host) {
-    el("host").hidden = false;
-    const link = location.origin + location.pathname + "#lot=" + id;
-    const code = qrcode(0, "M");
-    code.addData(link);
-    code.make();
-    el("host-qr").innerHTML = code.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-    el("host-qr").querySelector("svg").setAttribute("aria-label", "QR code that opens this lot");
-    el("host-local").hidden = !/^(localhost|127\.|\[::1\])/.test(location.hostname);
-    el("host-start").addEventListener("click", async () => {
-      el("host-start").disabled = true;
-      const sent = await session.send({ type: "start", device: DEVICE });
-      el("host-start").disabled = false;
-      if (!sent) el("host-people").textContent = "The clock did not start. Check the connection and press again.";
-    });
-    el("host-save").addEventListener("click", () => {
-      if (!latest) return;
-      const blob = new Blob([JSON.stringify(auctionRecord(latest, session.now()), null, 2)], { type: "application/json" });
-      const anchor = document.createElement("a");
-      anchor.href = URL.createObjectURL(blob);
-      anchor.download = "going-once-" + id + ".json";
-      anchor.click();
-      URL.revokeObjectURL(anchor.href);
+    view = mountHall(el("room-stage"), session, { practice: false, host: true, device: DEVICE, link, id });
+  } else {
+    view = mountPhone(el("room-stage"), session, {
+      mode: "page",
+      home: true,
+      slip: true,
+      code: "No. " + id.slice(0, 4).toUpperCase(),
+      practice: false,
+      device: DEVICE,
+      vibrate: true,
+      needsJoin: true,
+      name: () => stored("go-name"),
+      setName: (name) => store("go-name", name),
     });
   }
-
-  view = mountLot(el("room-lot"), session, {
-    practice: false,
-    host,
-    device: DEVICE,
-    name: () => stored("go-name"),
-    setName: (name) => store("go-name", name),
-    onState: (state, phase) => {
-      latest = state;
-      if (!host) return;
-      const others = state.people.filter((person) => person.device !== DEVICE).map((person) => person.name);
-      if (phase === "ready" || phase === "live") {
-        el("host-people").textContent = others.length ? `In the room: ${others.join(", ")}.` : "Nobody has scanned yet.";
-      } else if (phase === "sold" || phase === "unsold") {
-        el("host-people").textContent = `${new Set(state.bids.map((bid) => bid.device)).size} people bid.`;
-      }
-      el("host-start").hidden = phase !== "ready";
-      el("host-save").hidden = !(phase === "sold" || phase === "unsold");
-      el("host-again").hidden = !(phase === "sold" || phase === "unsold");
-    },
-  });
 }
 
 window.addEventListener("hashchange", () => {

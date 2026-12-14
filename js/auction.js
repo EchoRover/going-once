@@ -114,3 +114,65 @@ function auctionRecord(state, now) {
     bids: state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, at: new Date(bid.at * 1000).toISOString() })),
   };
 }
+
+const CALL_SECONDS = 10;
+
+function callAt(state, now) {
+  const phase = phaseAt(state, now);
+  if (phase === "sold" || phase === "unsold") return phase;
+  if (phase !== "live") return "";
+  const left = secondsLeft(state, now);
+  if (left > CALL_SECONDS) return "";
+  if (!state.bids.length) return "last";
+  return left > CALL_SECONDS / 2 ? "once" : "twice";
+}
+
+function standingOf(state, device) {
+  const top = highestBid(state);
+  if (!top || !device) return "none";
+  if (top.device === device) return "lead";
+  return state.bids.some((bid) => bid.device === device) ? "outbid" : "none";
+}
+
+function ladderOf(state) {
+  const factory = factoryValue(state.lot);
+  const top = highestBid(state);
+  const price = top ? top.amount : state.lot.openingBid;
+  let ceiling = Math.max(factory, state.lot.openingBid, 1) * 2;
+  while (price > ceiling * 0.86) ceiling = Math.ceil((ceiling * 1.5) / 5) * 5;
+  return {
+    factory,
+    price,
+    ceiling,
+    ahead: aheadOfFactory(state),
+    factoryShare: Math.min(1, factory / ceiling),
+    priceShare: top ? top.amount / ceiling : 0,
+    rungs: state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, device: bid.device, share: bid.amount / ceiling })),
+  };
+}
+
+function bidLog(state) {
+  return state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, device: bid.device, after: Math.max(0, Math.round(bid.at - state.startedAt)) }));
+}
+
+function slipOf(state, now) {
+  const phase = phaseAt(state, now);
+  const top = highestBid(state);
+  const lot = state.lot;
+  return {
+    phase,
+    title: lot.title,
+    kilos: lot.kilos,
+    seller: lot.seller,
+    openingBid: lot.openingBid,
+    factory: factoryValue(lot),
+    sold: phase === "sold",
+    winner: phase === "sold" ? top.name : "",
+    winnerDevice: phase === "sold" ? top.device : "",
+    finalBid: phase === "sold" ? top.amount : null,
+    ahead: phase === "sold" ? aheadOfFactory(state) : 0,
+    bidders: new Set(state.bids.map((bid) => bid.device)).size,
+    closedAt: state.endsAt === null ? null : state.endsAt,
+    bids: bidLog(state),
+  };
+}

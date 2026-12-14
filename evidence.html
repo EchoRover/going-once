@@ -9,6 +9,7 @@
   main { width: min(760px, 100%); margin: 0 auto; padding: 48px 22px 90px; }
   h1 { font-size: 2.2rem; line-height: 1.1; margin: 0 0 8px; }
   h2 { font-size: 1.35rem; margin: 44px 0 10px; }
+  code { font-size: 0.9em; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-top: 1px solid #d9d0c0; }
   li { margin-bottom: 10px; }
@@ -50,14 +51,27 @@
     <li>A lot, the first names of the people who join and every bid pass through a free public relay, <a href="https://ntfy.sh">ntfy.sh</a>, under a random lot code, and stay there about 12 hours. We do not run that relay. Anyone holding a lot's code can read it.</li>
     <li>Every phone works out the result from the same list of messages, in the order and at the times the relay stamped them. A bid counts only if it is above the current one by the step, arrives before the close, and is not from the current leader. A bid in the last 15 seconds moves the close to 15 seconds after it.</li>
     <li>Only the phone that opened a lot can start its clock. That check uses a code stored on the phone. Someone who set out to forge it could. A real service needs accounts for sellers.</li>
-    <li>The practice round on the front page runs on your device only. Its two other bidders are simulated and it sends nothing anywhere.</li>
+    <li>The practice room on the front page runs on your device only. The middle phone is yours; the phone on each side is a simulated bidder, and so is every bid they place. Nothing from the practice room is sent anywhere. The hall screen, the three phones and the printed slip there run the same components as a real lot, fed by that local session.</li>
   </ul>
 
   <h2>Tests with real people</h2>
   <p>Not run yet. The protocol and the results table are in <code>EVIDENCE.md</code> in the repository.</p>
 
-  <h2>Photographs</h2>
-  <p>Free stock from Pexels: a palm grove with bagged date bunches (photo 17877601) and a bunch of dates on the tree (photo 28445706, taken in Tunisia). Neither is a Liwa farm, and neither shows a box being sold.</p>
+  <h2>Photographs and footage</h2>
+  <p>All free stock from Pexels, used under the <a href="https://www.pexels.com/license/">Pexels licence</a> (free to use, no attribution required; we credit anyway). None of it is shown as a Liwa farm or as a box being sold at Al Dhafra, and none of its sources say so.</p>
+  <table>
+    <tr><th>File</th><th>Source, author, licence</th></tr>
+    <tr><td><code>media/box-of-dates.mp4</code> and its poster frame <code>img/box-of-dates-poster.jpg</code></td><td><a href="https://www.pexels.com/video/dates-in-a-box-on-a-black-background-20497501/">Dates in a box on a black background</a> (Pexels video 20497501) by Ammad Rasool. Pexels licence. We shortened it to 18 seconds, scaled it to 1280x720 and re-encoded it. The poster is a frame from our copy.</td></tr>
+    <tr><td><code>img/dates-macro.jpg</code></td><td><a href="https://www.pexels.com/photo/dried-dates-in-close-up-15913423/">Dried Dates in Close Up</a> (Pexels photo 15913423) by Valeria Boltneva. Pexels licence. Re-encoded at 1800 px wide.</td></tr>
+    <tr><td><code>img/date-1.webp</code> to <code>img/date-4.webp</code></td><td>Four dates cut out, with a soft shadow added by us, from <a href="https://www.pexels.com/photo/four-dried-dates-on-the-tablecloth-20596120/">Four Dried Dates On the Tablecloth</a> (Pexels photo 20596120) by Beyzaa. Pexels licence. These are the dates in the "One kilo. Two prices." picture.</td></tr>
+    <tr><td><code>img/palm-grove.jpg</code></td><td><a href="https://www.pexels.com/photo/view-of-bundles-of-dates-hanging-on-palm-trees-17877601/">View of Bundles of Dates Hanging on Palm Trees</a> (Pexels photo 17877601) by Radwan Menzer. Pexels licence. Re-encoded at 1800 px wide. The source does not say where it was taken.</td></tr>
+  </table>
+  <p>How we checked: the Pexels page of each item was read for its title, author and licence, and the image or footage was compared with our copy.</p>
+  <h2>The two pictures that are drawn from numbers</h2>
+  <ul>
+    <li>"One kilo. Two prices." draws one date per dirham: six dates for Dh6 and seventy-one for Dh71, all the same size, so the area of the two piles is in the true ratio (71 to 6, about 11.8). It is a picture of two figures, not of a measured weight of dates.</li>
+    <li>The price ladder on the hall screen is drawn from the lot's real bids. Its scale grows so the top bid always fits; the line marked "What the factory pays" is the weight times Dh6.</li>
+  </ul>
 </main>
 </body>
 </html>

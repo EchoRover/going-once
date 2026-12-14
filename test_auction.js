@@ -4,8 +4,8 @@ const assert = require("assert");
 
 const context = vm.createContext({});
 const source = ["js/data.js", "js/auction.js"].map((file) => fs.readFileSync(__dirname + "/" + file, "utf8")).join("\n");
-vm.runInContext(source + "\nthis.api = { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS };", context);
-const { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS } = context.api;
+vm.runInContext(source + "\nthis.api = { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf };", context);
+const { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf } = context.api;
 
 const lot = { title: "Khalas dates", kilos: 3, seller: "Test farm", openingBid: 18, seconds: 120 };
 const open = { type: "open", lot, device: "host", at: 1000 };
@@ -56,5 +56,58 @@ assert.strictEqual(record.winner, "Arjun");
 assert.strictEqual(record.finalBid, 60);
 assert.strictEqual(record.aheadOfFactory, 42);
 assert.strictEqual(record.biddersWhoBid, 2);
+
+assert.strictEqual(callAt(readAuction([open]), 1005), "", "nothing is called before the start");
+state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 23, 1030)]);
+assert.strictEqual(callAt(state, 1100), "", "no call while more than ten seconds are left");
+assert.strictEqual(callAt(state, 1121), "once");
+assert.strictEqual(callAt(state, 1126), "twice");
+assert.strictEqual(callAt(state, 1131), "sold");
+assert.strictEqual(callAt(readAuction([open, start]), 1125), "last", "with no bids the last ten seconds are a last call");
+assert.strictEqual(callAt(readAuction([open, start]), 1131), "unsold");
+state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 23, 1124)]);
+assert.strictEqual(callAt(state, 1125), "", "a late bid lifts the call until ten seconds are left again");
+assert.strictEqual(callAt(state, 1130), "once");
+
+state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 23, 1030)]);
+assert.strictEqual(standingOf(state, "b"), "lead");
+assert.strictEqual(standingOf(state, "a"), "outbid");
+assert.strictEqual(standingOf(state, "c"), "none", "someone who has not bid is neither");
+assert.strictEqual(standingOf(readAuction([open, start]), "a"), "none");
+
+let ladder = ladderOf(readAuction([open, start]));
+assert.strictEqual(ladder.factory, 18);
+assert.strictEqual(ladder.ceiling, 36);
+assert.strictEqual(ladder.factoryShare, 0.5);
+assert.strictEqual(ladder.priceShare, 0, "nothing is filled before the first bid");
+assert.strictEqual(ladder.ahead, 0);
+ladder = ladderOf(readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 60, 1030)]));
+assert.strictEqual(ladder.ahead, 42);
+assert.ok(ladder.ceiling >= 60 / 0.86, "the scale grows so the top bid always fits");
+assert.ok(ladder.priceShare > ladder.factoryShare && ladder.priceShare <= 0.86);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(ladder.rungs.map((r) => [r.name, r.amount]))), [["Sara", 18], ["Arjun", 60]]);
+assert.strictEqual(ladder.rungs[1].share, ladder.priceShare);
+ladder = ladderOf(readAuction([{ ...open, lot: { ...lot, openingBid: 5 } }, start, bid("a", "Sara", 5, 1020)]));
+assert.strictEqual(ladder.ahead, 0, "a bid under the factory price puts the seller ahead by nothing");
+assert.ok(ladder.priceShare < ladder.factoryShare);
+
+state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 60, 1030)]);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(bidLog(state).map((b) => [b.name, b.amount, b.after]))), [["Sara", 18, 10], ["Arjun", 60, 20]]);
+let slip = slipOf(state, 1050);
+assert.strictEqual(slip.sold, false, "the slip has no winner while the lot is live");
+assert.strictEqual(slip.winner, "");
+assert.strictEqual(slip.finalBid, null);
+slip = slipOf(state, 2000);
+assert.strictEqual(slip.sold, true);
+assert.strictEqual(slip.winner, "Arjun");
+assert.strictEqual(slip.finalBid, 60);
+assert.strictEqual(slip.factory, 18);
+assert.strictEqual(slip.ahead, 42);
+assert.strictEqual(slip.bidders, 2);
+assert.strictEqual(slip.bids.length, 2);
+slip = slipOf(readAuction([open, start]), 2000);
+assert.strictEqual(slip.phase, "unsold");
+assert.strictEqual(slip.sold, false);
+assert.strictEqual(slip.bids.length, 0);
 
 console.log("auction.js: all checks pass");

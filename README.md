@@ -37,7 +37,7 @@ What we cannot claim: many Liwa farm owners have other incomes (the 2017 article
 4. In the last ten seconds the clock says "Going once", then "Going twice". A late bid adds 15 seconds, so nobody wins by waiting for the last second.
 5. It closes. Every screen shows the winner and the price. The winner pays the seller in person. The seller can save the full record of the lot.
 
-The front page has a practice round against two simulated bidders, labelled as such, so one person can see how it feels.
+The front page is a practice room: a hall screen and three phones, all running from one local session. The middle phone is the visitor's; the other two are simulated bidders, labelled as such. When a lot closes a paper slip prints, tilts, turns over to show every bid and saves the record. The same slip, blank, is the form a seller fills in to open a real lot. A real lot's address (`#lot=<id>`) is a hall screen for the host on a wide screen (price, leader, ladder against the factory line, clock, large QR, names as people join, Start the bidding, the slip) and a thumb-first bidder view on a phone (the bid buttons stay at the bottom, "You lead" or "You are outbid", a short vibration when outbid where the phone supports it).
 
 ## 5. What is built, and what is not
 
@@ -45,7 +45,8 @@ The front page has a practice round against two simulated bidders, labelled as s
 | --- | --- |
 | Open a lot, join by code, start the clock, bid, close, result | Working. Checked on one computer with bids sent from outside the browser |
 | Rules: minimum step, no outbidding yourself, no bids before the start or after the close, late-bid extension | Working, with tests (`node test_auction.js`) |
-| Practice round | Working, on the device only |
+| Practice room (hall, three phones, slip) | Working, on the device only. Checked in a headless browser at 1440, 390 and 320 px wide |
+| Hall screen and bidder view of a real lot | Checked in a headless browser with the host and a phone in two browsers and outside bids sent with curl. Not yet used on real phones |
 | Saved record of a lot | Working |
 | Tested with real people on their own phones | **Not done** |
 | A real Al Dhafra seller and a real box | **Not done** |
@@ -75,6 +76,6 @@ python3 -m http.server 8000     # then open http://localhost:8000
 node test_auction.js            # the bidding rules
 ```
 
-Files: `index.html`, `evidence.html`, `css/styles.css`, and in `js/`: `data.js` (every number and its source), `auction.js` (the rules), `relay.js` (live messages and the practice round), `lot.js` (the lot on screen), `main.js`. `js/vendor/qrcode.js` is Kazuhiko Arase's QR Code Generator (MIT), the only code here we did not write. The two photographs in `img/` are free Pexels stock; neither shows a Liwa farm.
+Files: `index.html`, `evidence.html`, `css/styles.css`, and in `js/`: `data.js` (every number and its source), `auction.js` (the rules, the calls, the ladder and the slip data), `relay.js` (live messages and the practice session), `lot.js` (shared helpers), `hall.js` (the hall screen), `phone.js` (the bidder phone), `slip.js` (the slip, printed and blank), `main.js`. `js/vendor/qrcode.js` is Kazuhiko Arase's QR Code Generator (MIT), the only code here we did not write. The photographs and the footage are free Pexels stock; none shows a Liwa farm or a box being sold. Each file, its author and its licence are listed in `evidence.html`.
 
 All code was written during the hackathon. MIT licence.
