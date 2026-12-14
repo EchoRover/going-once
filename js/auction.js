@@ -1,0 +1,116 @@
+const EXTEND_SECONDS = 15;
+const MAX_BID = 100000;
+
+function stepFor(amount) {
+  if (amount < 100) return 5;
+  if (amount < 500) return 10;
+  return 25;
+}
+
+function cleanName(raw) {
+  return String(raw == null ? "" : raw).replace(/\s+/g, " ").trim().slice(0, 20);
+}
+
+function cleanLot(lot) {
+  if (!lot || typeof lot !== "object") return null;
+  const title = cleanName(lot.title);
+  const seller = String(lot.seller == null ? "" : lot.seller).replace(/\s+/g, " ").trim().slice(0, 40);
+  const kilos = Number(lot.kilos);
+  const openingBid = Number(lot.openingBid);
+  const seconds = Number(lot.seconds);
+  if (!title || !seller) return null;
+  if (!(kilos > 0 && kilos <= 500)) return null;
+  if (!Number.isInteger(openingBid) || openingBid < 1 || openingBid > MAX_BID) return null;
+  if (!Number.isInteger(seconds) || seconds < 20 || seconds > 3600) return null;
+  return { title, seller, kilos, openingBid, seconds };
+}
+
+function readAuction(events) {
+  const state = { lot: null, host: "", startedAt: null, endsAt: null, bids: [], people: [] };
+  for (const event of events) {
+    if (!event || typeof event !== "object") continue;
+    const device = String(event.device == null ? "" : event.device);
+    if (event.type === "open") {
+      const lot = cleanLot(event.lot);
+      if (!state.lot && lot && device) {
+        state.lot = lot;
+        state.host = device;
+      }
+      continue;
+    }
+    if (!state.lot) continue;
+    if (event.type === "join") {
+      const name = cleanName(event.name);
+      if (name && device && !state.people.some((person) => person.device === device)) state.people.push({ name, device });
+      continue;
+    }
+    if (event.type === "start") {
+      if (state.startedAt === null && device === state.host) {
+        state.startedAt = event.at;
+        state.endsAt = event.at + state.lot.seconds;
+      }
+      continue;
+    }
+    if (event.type === "bid") {
+      const name = cleanName(event.name);
+      const amount = Number(event.amount);
+      const top = highestBid(state);
+      if (state.startedAt === null || event.at > state.endsAt) continue;
+      if (!name || !device || !Number.isInteger(amount) || amount > MAX_BID) continue;
+      if (top && top.device === device) continue;
+      if (amount < nextBid(state)) continue;
+      state.bids.push({ name, amount, device, at: event.at });
+      if (!state.people.some((person) => person.device === device)) state.people.push({ name, device });
+      if (state.endsAt - event.at < EXTEND_SECONDS) state.endsAt = event.at + EXTEND_SECONDS;
+    }
+  }
+  return state;
+}
+
+function highestBid(state) {
+  return state.bids.length ? state.bids[state.bids.length - 1] : null;
+}
+
+function nextBid(state) {
+  const top = highestBid(state);
+  return top ? top.amount + stepFor(top.amount) : state.lot.openingBid;
+}
+
+function phaseAt(state, now) {
+  if (!state.lot) return "waiting";
+  if (state.startedAt === null) return "ready";
+  if (now <= state.endsAt) return "live";
+  return state.bids.length ? "sold" : "unsold";
+}
+
+function secondsLeft(state, now) {
+  if (state.endsAt === null) return 0;
+  return Math.max(0, Math.ceil(state.endsAt - now));
+}
+
+function factoryValue(lot) {
+  return Math.round(lot.kilos * FACTORY_DH_PER_KG);
+}
+
+function aheadOfFactory(state) {
+  const top = highestBid(state);
+  return top ? Math.max(0, top.amount - factoryValue(state.lot)) : 0;
+}
+
+function auctionRecord(state, now) {
+  const top = highestBid(state);
+  return {
+    lot: state.lot,
+    phase: phaseAt(state, now),
+    startedAt: state.startedAt === null ? null : new Date(state.startedAt * 1000).toISOString(),
+    endedAt: state.endsAt === null ? null : new Date(state.endsAt * 1000).toISOString(),
+    factoryPricePerKg: FACTORY_DH_PER_KG,
+    factoryValue: state.lot ? factoryValue(state.lot) : null,
+    finalBid: top ? top.amount : null,
+    winner: top ? top.name : null,
+    aheadOfFactory: state.lot ? aheadOfFactory(state) : null,
+    biddersWhoBid: new Set(state.bids.map((bid) => bid.device)).size,
+    peopleInTheRoom: state.people.length,
+    bids: state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, at: new Date(bid.at * 1000).toISOString() })),
+  };
+}
