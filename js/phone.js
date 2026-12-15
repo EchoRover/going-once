@@ -6,6 +6,7 @@ function mountPhone(root, session, options) {
         ${options.home ? '<a class="ph-home" href="./">Going Once</a>' : ""}
         <p class="ph-who"></p>
         <p class="ph-lot"></p>
+        <p class="ph-price-label">Current bid</p>
         <p class="ph-price"><span class="dh">Dh</span><span class="odo" role="img"></span></p>
         <p class="ph-status" aria-live="polite"></p>
         <p class="ph-clock"></p>
@@ -13,6 +14,7 @@ function mountPhone(root, session, options) {
       </div>
       <div class="ph-mid">
         <p class="ph-ahead"></p>
+        <p class="ph-empty" hidden>Bids will appear here as the auction runs.</p>
         <ol class="ph-feed" aria-label="Bids, newest first"></ol>
         <form class="ph-join" hidden novalidate>
           <label>Your first name<input type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" required></label>
@@ -102,6 +104,8 @@ function mountPhone(root, session, options) {
     const lot = state.lot;
     const factory = factoryValue(lot);
     const amount = top ? top.amount : lot.openingBid;
+    setText(find(".ph-price-label"), top ? "Current bid" : "Opening bid");
+    find(".ph-empty").hidden = Boolean(top) || options.inert || phase !== "ready";
     ui.dataset.digits = String(String(amount).length);
     const mine = standing === "lead";
     const named = Boolean(options.name());
@@ -113,10 +117,10 @@ function mountPhone(root, session, options) {
     }
 
     let status = "";
-    if (phase === "sold") status = mine ? "You won it." : `Sold to ${top.name}.`;
+    if (phase === "sold") status = mine ? (options.inert ? "Won the lot." : "You won it.") : `Sold to ${top.name}.`;
     else if (phase === "unsold") status = "No bids. The box stays with the seller.";
-    else if (standing === "lead") status = "You lead.";
-    else if (standing === "outbid") status = "You are outbid.";
+    else if (standing === "lead") status = options.inert ? "Leading." : "You lead.";
+    else if (standing === "outbid") status = options.inert ? "Outbid." : "You are outbid.";
     else if (top) status = top.name === "You" ? "You lead." : `${top.name} leads.`;
     else status = "Opening bid.";
     setText(find(".ph-status"), status);
@@ -145,7 +149,7 @@ function mountPhone(root, session, options) {
     const canBid = phase === "live" || (options.practice && phase === "ready");
     const showJoin = options.needsJoin && !named && (wantsToJoin || phase === "ready" || phase === "live");
     join.hidden = !showJoin;
-    bar.hidden = !(canBid || options.showBar) || showJoin || options.host;
+    bar.hidden = options.inert || !(canBid || options.showBar) || showJoin || options.host;
     if (!bar.hidden) {
       const base = nextBid(state);
       const step = stepFor(base);
@@ -166,7 +170,7 @@ function mountPhone(root, session, options) {
         const item = document.createElement("li");
         if (i === 0 && fresh) item.className = "in";
         const who = document.createElement("b");
-        who.textContent = bid.device === options.device ? "You" : bid.name;
+        who.textContent = bid.device === options.device && !options.inert ? "You" : bid.name;
         const what = document.createElement("span");
         what.textContent = money(bid.amount);
         item.append(who, what);

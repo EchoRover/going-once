@@ -36,7 +36,7 @@
   <section class="stage" id="room-demo">
     <div class="stage-head">
       <h2>Take a seat in the room.</h2>
-      <p>The big screen is the hall. The middle phone is yours, so bid on it. The two phones either side belong to two simulated bidders.</p>
+      <p>Place a bid on your phone. Two simulated bidders join the same practice auction, and the hall screen follows every bid.</p>
     </div>
     <div class="scene">
       <div class="scene-hall">
@@ -48,9 +48,18 @@
         </div>
       </div>
       <div class="phones">
-        <div class="device phone-frame side left" aria-hidden="true" inert><div id="phone-two"></div></div>
-        <div class="device phone-frame main"><div id="phone-me"></div></div>
-        <div class="device phone-frame side right" aria-hidden="true" inert><div id="phone-three"></div></div>
+        <div class="phone-seat seat-two" aria-hidden="true" inert>
+          <div class="seat-name"><strong>Bidder 2</strong><span>Simulated</span></div>
+          <div class="device phone-frame side"><div id="phone-two"></div></div>
+        </div>
+        <div class="phone-seat seat-me">
+          <div class="seat-name"><strong>Your phone</strong><span>Place your bid here</span></div>
+          <div class="device phone-frame main"><div id="phone-me"></div></div>
+        </div>
+        <div class="phone-seat seat-three" aria-hidden="true" inert>
+          <div class="seat-name"><strong>Bidder 3</strong><span>Simulated</span></div>
+          <div class="device phone-frame side"><div id="phone-three"></div></div>
+        </div>
       </div>
     </div>
     <div class="tray">
