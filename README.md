@@ -4,7 +4,7 @@ A live auction for one box of Liwa dates, on every phone at the festival.
 
 Tatweer Hackathon Edition 2 · Track 2: Community · Al Dhafra, UAE
 
-Status on 15 December 2026: the working core is built and checked by its author. **No real person has tested it yet and no real seller has used it.** See [EVIDENCE.md](EVIDENCE.md).
+Status on 15 December 2026: the working core is built. The author, friends and teammates have tried it and said it is useful. Those runs have not been written up yet, so the results table in [EVIDENCE.md](EVIDENCE.md) is still empty. **No real seller has used it yet.**
 
 ## 1. The problem
 
@@ -48,7 +48,7 @@ The front page is a practice room: a hall screen and three phones, all running f
 | Practice room (hall, three phones, slip) | Working, on the device only. Checked in a headless browser at 1440, 390 and 320 px wide |
 | Hall screen and bidder view of a real lot | Checked in a headless browser with the host and a phone in two browsers and outside bids sent with curl. Not yet used on real phones |
 | Saved record of a lot | Working |
-| Tested with real people on their own phones | **Not done** |
+| Tried by real people | The author, friends and teammates have tried it and said it is useful. The recorded round on their own phones (EVIDENCE.md, round 1) is **not written up yet** |
 | A real Al Dhafra seller and a real box | **Not done** |
 | Payments | None by design. Settled in person |
 | Seller accounts | Not built. Only the phone that opened a lot can start it, and that check could be forged |

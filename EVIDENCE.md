@@ -1,6 +1,6 @@
 # Tests with real people
 
-Status: **not run yet.** Nothing below is filled in until a real person has done it.
+Status: the author, friends and teammates have tried it informally and said it is useful. **The rounds below are not recorded yet.** Nothing is filled in until it has been done and measured.
 
 ## Round 1: two or more bidders, one lot (Milestone 3)
 
