@@ -118,7 +118,7 @@ function mountPhone(root, session, options) {
     else if (standing === "lead") status = "You lead.";
     else if (standing === "outbid") status = "You are outbid.";
     else if (top) status = `${top.name} leads.`;
-    else status = lot.openingBid === factory ? "Opens at the example benchmark." : "Opening bid.";
+    else status = "Opening bid.";
     setText(find(".ph-status"), status);
 
     if (options.vibrate && lastStanding === "lead" && standing === "outbid" && phase === "live" && navigator.vibrate) navigator.vibrate([140]);
