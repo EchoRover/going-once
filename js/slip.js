@@ -33,8 +33,8 @@ function mountSlip(root, options) {
       <div class="slip-slot"></div>
     </div>
     <div class="slip-actions">
-      <button class="pill dark-line" type="button" data-act="flip" disabled>Turn it over</button>
-      <button class="pill solid" type="button" data-act="save" disabled>Save the record</button>
+      <button class="pill dark-line" type="button" data-act="flip" hidden>Turn it over</button>
+      <button class="pill solid" type="button" data-act="save" hidden>Save the record</button>
     </div>`;
 
   const find = (selector) => root.querySelector(selector);
@@ -56,7 +56,6 @@ function mountSlip(root, options) {
     find(".slip-back").setAttribute("aria-hidden", String(!flipped));
   });
   saveButton.addEventListener("click", () => options.onSave && options.onSave());
-  if (!options.save) saveButton.hidden = true;
 
   let frame = 0;
   tilt.addEventListener("pointermove", (event) => {
@@ -144,8 +143,8 @@ function mountSlip(root, options) {
       printTimer = setTimeout(() => {
         paint(latest);
         tray.dataset.printed = "true";
-        flipButton.disabled = false;
-        saveButton.disabled = false;
+        flipButton.hidden = false;
+        saveButton.hidden = !options.save;
       }, options.hidden ? 0 : 1000);
     }, options.delay == null ? 2600 : options.delay);
   }
@@ -156,8 +155,8 @@ function mountSlip(root, options) {
     tray.dataset.printed = options.hidden ? "hidden" : "false";
     slip.classList.remove("flipped");
     flipButton.textContent = "Turn it over";
-    flipButton.disabled = true;
-    saveButton.disabled = true;
+    flipButton.hidden = true;
+    saveButton.hidden = true;
   }
 
   return { update, reset, element: tray };

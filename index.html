@@ -15,9 +15,11 @@
 
 <div id="landing">
   <header class="hero" id="top">
-    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="img/box-of-dates-poster.jpg" aria-hidden="true" tabindex="-1">
-      <source src="media/box-of-dates.mp4" type="video/mp4">
-    </video>
+    <div class="hero-media" aria-hidden="true">
+      <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="img/box-of-dates-poster.jpg" tabindex="-1">
+        <source src="media/box-of-dates.mp4" type="video/mp4">
+      </video>
+    </div>
     <div class="hero-inner">
       <h1>Going Once</h1>
       <p class="hero-line">One box of Liwa dates. The whole festival bidding.</p>
@@ -41,6 +43,7 @@
         <div class="device hall-frame"><div id="hall-practice"></div></div>
         <div class="scene-note">
           <p>Bidding opens at what the factory would pay for this box. Everything above that is money the seller would not have had.</p>
+          <p id="print-note" class="print-note" hidden>Your slip is printing just below.</p>
           <button class="pill dark-line" id="run-again" type="button" hidden>Run it again</button>
         </div>
       </div>
@@ -88,7 +91,7 @@
   </section>
 
   <footer class="close">
-    <div class="close-photo" role="img" aria-label="Rows of date palms with bags tied over the fruit"></div>
+    <div class="close-photo" role="img" aria-label="Bunches of dates hanging at a date festival"></div>
     <div class="close-body">
       <p class="close-line">Every bid above the first is money the farm would not have had.</p>
       <nav class="close-links" aria-label="More">

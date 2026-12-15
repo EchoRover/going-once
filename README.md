@@ -76,6 +76,6 @@ python3 -m http.server 8000     # then open http://localhost:8000
 node test_auction.js            # the bidding rules
 ```
 
-Files: `index.html`, `evidence.html`, `css/styles.css`, and in `js/`: `data.js` (every number and its source), `auction.js` (the rules, the calls, the ladder and the slip data), `relay.js` (live messages and the practice session), `lot.js` (shared helpers), `hall.js` (the hall screen), `phone.js` (the bidder phone), `slip.js` (the slip, printed and blank), `main.js`. `js/vendor/qrcode.js` is Kazuhiko Arase's QR Code Generator (MIT), the only code here we did not write. The photographs and the footage are free Pexels stock; none shows a Liwa farm or a box being sold. Each file, its author and its licence are listed in `evidence.html`.
+Files: `index.html`, `evidence.html`, `css/styles.css`, and in `js/`: `data.js` (every number and its source), `auction.js` (the rules, the calls, the ladder and the slip data), `relay.js` (live messages and the practice session), `lot.js` (shared helpers), `hall.js` (the hall screen), `phone.js` (the bidder phone), `slip.js` (the slip, printed and blank), `main.js`. `js/vendor/qrcode.js` is Kazuhiko Arase's QR Code Generator (MIT), the only code here we did not write. The footage and most photographs are free Pexels stock and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0); none shows a box being sold. Each file, its author and its licence are listed in `evidence.html`.
 
 All code was written during the hackathon. MIT licence.

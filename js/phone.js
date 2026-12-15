@@ -10,7 +10,6 @@ function mountPhone(root, session, options) {
         <p class="ph-status" aria-live="polite"></p>
         <p class="ph-clock"></p>
         <div class="ph-line"><span></span></div>
-        <div class="ph-call" aria-hidden="true"><p class="call-word"></p><p class="call-sub"></p></div>
       </div>
       <div class="ph-mid">
         <p class="ph-ahead"></p>
@@ -39,7 +38,6 @@ function mountPhone(root, session, options) {
   let slip = null;
   let shownAmount = null;
   let shownBids = -1;
-  let shownCall = "";
   let lastStanding = "none";
   let sending = false;
   let wantsToJoin = false;
@@ -127,20 +125,17 @@ function mountPhone(root, session, options) {
     lastStanding = standing;
 
     let clock = "";
-    if (phase === "ready") clock = options.practice ? "Bid to start the clock" : options.label ? "" : "Waiting for the seller to start";
+    if (call === "once" || call === "twice" || call === "last") clock = callWords(call);
+    else if (phase === "ready") clock = options.practice ? "Bid to start the clock" : options.label ? "" : "Waiting for the seller to start";
     else if (phase === "live") clock = `${clockText(left)} left`;
     else clock = "Closed";
-    setText(find(".ph-clock"), clock);
-    find(".ph-line span").style.transform = `scaleX(${phase === "live" ? Math.min(1, left / lot.seconds) : phase === "ready" ? 1 : 0})`;
-
-    if (call !== shownCall) {
-      if (call) {
-        setText(find(".call-word"), callWords(call));
-        setText(find(".call-sub"), call === "sold" ? (mine ? `to you for ${money(top.amount)}` : `to ${top.name} for ${money(top.amount)}`) : call === "unsold" ? "" : call === "last" ? "Nobody has bid yet" : standing === "outbid" ? "You are outbid" : mine ? "You lead" : `${top.name} leads`);
-        restartAnimation(find(".ph-call"), "pop");
-      }
-      shownCall = call;
+    const clockNode = find(".ph-clock");
+    if (clockNode.textContent !== clock) {
+      setText(clockNode, clock);
+      if (call) restartAnimation(clockNode, "pop");
     }
+    clockNode.dataset.call = call;
+    find(".ph-line span").style.transform = `scaleX(${phase === "live" ? Math.min(1, left / lot.seconds) : phase === "ready" ? 1 : 0})`;
 
     const ahead = aheadOfFactory(state);
     let aheadText = `The factory would pay ${money(factory)} for this box.`;

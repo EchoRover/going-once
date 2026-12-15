@@ -107,18 +107,25 @@ function startLanding() {
     render();
   });
 
-  let scrolled = false;
+  let handled = false;
   setInterval(() => {
     const state = readAuction(session.events());
     const phase = phaseAt(state, session.now());
-    if (phase === "live") scrolled = false;
-    if ((phase === "sold" || phase === "unsold") && !scrolled) {
-      scrolled = true;
+    const closed = phase === "sold" || phase === "unsold";
+    el("print-note").hidden = !closed;
+    if (!closed) handled = false;
+    if (closed && !handled) {
+      handled = true;
+      const startY = window.scrollY;
       setTimeout(() => {
-        const tray = document.querySelector(".tray");
+        if (Math.abs(window.scrollY - startY) > 120) return;
+        const tray = document.querySelector(".tray-slip");
         const box = tray.getBoundingClientRect();
-        if (box.top > window.innerHeight * 0.35 && box.top < window.innerHeight * 2.2) tray.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-      }, 3200);
+        if (box.bottom > window.innerHeight || box.top < 0) {
+          const target = Math.max(0, window.scrollY + box.bottom - window.innerHeight + 60);
+          window.scrollTo({ top: target, behavior: reduceMotion ? "auto" : "smooth" });
+        }
+      }, 2900);
     }
   }, 400);
 
