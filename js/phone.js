@@ -117,7 +117,7 @@ function mountPhone(root, session, options) {
     else if (phase === "unsold") status = "No bids. The box stays with the seller.";
     else if (standing === "lead") status = "You lead.";
     else if (standing === "outbid") status = "You are outbid.";
-    else if (top) status = `${top.name} leads.`;
+    else if (top) status = top.name === "You" ? "You lead." : `${top.name} leads.`;
     else status = "Opening bid.";
     setText(find(".ph-status"), status);
 
