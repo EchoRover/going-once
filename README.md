@@ -14,11 +14,11 @@ We kept coming back to two numbers.
 
 A Liwa farm owner told The National in 2017 that the factory paid him Dh6 a kilo for his surplus dates. At the Al Dhafra Dates Festival auction in October 2025, 5,076 kg sold for Dh361,660. That is about Dh71 a kilo, and one box went for Dh2,500.
 
-The gap is there because at an auction people can see a box and compete for it. But that auction happens in one tent. In 2017 the bidders were mostly other farmers, and the organiser said back then that farmers needed another market. The visitors walking past the stalls never see a lot at all.
+These figures describe different products and years, so they do not establish what an auction would earn a given seller. In 2017 the bidders were mostly other farmers, and the organiser said back then that farmers needed another market. We want to test whether visitors at a stall would bid on a box.
 
 Track 2 asks how more of what a visit is worth can stay in Al Dhafra. Our answer is a small one: let the person standing at a stall bid on the box in front of them, against everyone else who is standing there.
 
-To be fair to the numbers: these are not the same dates. The auction boxes are picked and packed, the Dh6 was for surplus, and the two prices are eight years apart. So we are not saying a box will fetch Dh71 a kilo. We are saying a box people can see and compete for does far better than bulk.
+These are not the same dates. The auction boxes are picked and packed, the Dh6 was for surplus, and the two prices are eight years apart. Neither figure predicts the value of a particular box today.
 
 | What we say | Where it comes from | How far it goes |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ To be fair to the numbers: these are not the same dates. The auction boxes are p
 
 ![The practice room: a hall screen showing Dh23 and three phones, one outbid and one leading](docs/room.jpg)
 
-1. The seller, or whoever is helping at the stall, opens a lot. They type what is in the box, how heavy it is and who is selling it. Bidding opens at the weight times Dh6, which is what the factory would have paid.
+1. The seller, or whoever is helping at the stall, opens a lot. They type what is in the box, how heavy it is and who is selling it. The suggested opening price uses Dh6/kg as a historical example; the seller can change it.
 2. A code comes up on the screen. Visitors scan it, type a first name, and they are in. Their names show up on the seller's screen as they join.
-3. The seller starts the clock: one, two or five minutes. Every bid lands on every screen at the same moment. Under the price there is a line that says how far ahead of the factory price the seller already is.
+3. The seller starts the clock: one, two or five minutes. Bids appear on the connected screens. Under the price, a line compares it with the historical example benchmark.
 4. In the last ten seconds the clock says "Going once", then "Going twice". A late bid adds 15 seconds, so nobody wins by waiting for the last second.
 5. It closes, and every screen shows the same winner and the same price. The winner pays the seller in person. The seller keeps the full record of the lot.
 
@@ -42,7 +42,7 @@ This is the screen the stall shows when a real lot is open. The code is live, so
 
 And when the lot closes, a slip prints. You can tilt it, turn it over to see every bid in order, and save it. The same slip, blank, is the form the seller fills in to open a lot.
 
-![The printed slip: Khalas dates, who it sold to, the price, and how much more that is than the factory would have paid](docs/slip.jpg)
+![The printed slip showing the dates, buyer, price and example benchmark](docs/slip.jpg)
 
 ## What you can try right now
 
@@ -102,6 +102,6 @@ Where things are: `index.html` and `evidence.html` are the two pages, `css/style
 
 ## Credits
 
-We are team Bueno: Evan Johan Tobias and Sumedh Nitin Jamsandekar. We wrote all of the code during the hackathon, except `js/vendor/qrcode.js`, which is Kazuhiko Arase's QR Code Generator (MIT). The footage and most of the photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box actually being sold. Every file, its author and its licence are listed on the [evidence page](https://echorover.github.io/going-once/evidence.html).
+Team Bueno: Evan Johan Tobias, Sumedh Nitin Jamsandekar, Paul Tiju and Tarunika. The code was written during the hackathon, except `js/vendor/qrcode.js`, which is Kazuhiko Arase's QR Code Generator (MIT). The footage and most of the photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box actually being sold. Every file, its author and its licence are listed on the [evidence page](https://echorover.github.io/going-once/evidence.html).
 
 MIT licence.

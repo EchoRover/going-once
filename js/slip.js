@@ -17,7 +17,7 @@ function mountSlip(root, options) {
                 <div><dt>People who bid</dt><dd data-k="bidders"></dd></div>
                 <div><dt>Sold to</dt><dd data-k="winner"></dd></div>
                 <div><dt>Sold for</dt><dd data-k="final"></dd></div>
-                <div><dt>The factory would pay</dt><dd data-k="factory"></dd></div>
+                <div><dt>Example benchmark</dt><dd data-k="factory"></dd></div>
               </dl>
               <p class="slip-diff"><b data-k="diff"></b><span data-k="diffnote"></span></p>
               <p class="slip-foot"></p>
@@ -90,7 +90,7 @@ function mountSlip(root, options) {
     setText(value("factory"), money(data.factory));
     if (data.sold) {
       setText(value("diff"), money(data.ahead));
-      setText(value("diffnote"), data.ahead > 0 ? "more than the factory would have paid." : "so no more than the factory would have paid.");
+      setText(value("diffnote"), data.ahead > 0 ? "above the example benchmark." : "no higher than the example benchmark.");
     } else if (data.phase === "unsold") {
       setText(value("diff"), "No bids.");
       setText(value("diffnote"), "The box stays with the seller.");
@@ -188,7 +188,7 @@ function mountSlipForm(root, options) {
             <label class="choice"><input type="radio" name="seconds" value="120" checked><span>2 minutes</span></label>
             <label class="choice"><input type="radio" name="seconds" value="300"><span>5 minutes</span></label>
           </fieldset>
-          <p class="slip-diff"><b id="f-factory">Dh18</b><span>is what the factory would pay for this box. Bidding opens there.</span></p>
+          <p class="slip-diff"><b id="f-factory">Dh18</b><span>is an example benchmark based on Dh6/kg in 2017. You can change the opening bid.</span></p>
           <p class="slip-terms">No money is taken on this page. The winner pays the seller in person. First names and bids pass through a public relay, ntfy.sh, so the room can see them live, and stay there about 12 hours.</p>
           <button class="pill solid" type="submit">Open the lot</button>
           <p class="form-error" id="form-error" role="alert" hidden></p>

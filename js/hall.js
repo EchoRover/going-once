@@ -23,7 +23,7 @@ function mountHall(root, session, options) {
           <div class="lad-layer lad-extra"></div>
           <div class="lad-layer lad-base"></div>
         </div>
-        <div class="lad-layer lad-line"><span class="lad-factory">What the factory pays <b></b></span></div>
+        <div class="lad-layer lad-line"><span class="lad-factory">Example benchmark <b></b></span></div>
         <div class="lad-rungs"></div>
       </div>
       ${real ? `<aside class="hall-aside">
@@ -120,7 +120,7 @@ function mountHall(root, session, options) {
     if (phase === "sold") leader = top.name;
     else if (phase === "unsold") leader = "No bids";
     else if (top) leader = top.name;
-    else leader = lot.openingBid === factory ? "Opens at what the factory pays" : "Opening bid";
+    else leader = lot.openingBid === factory ? "Opens at the example benchmark" : "Opening bid";
     const leaderKey = leader + "|" + state.bids.length;
     if (leaderKey !== shownLeader) {
       setText(find(".hall-leader"), leader);
@@ -131,7 +131,7 @@ function mountHall(root, session, options) {
     hall.classList.toggle("has-leader", Boolean(top));
 
     const ahead = aheadOfFactory(state);
-    setText(find(".hall-ahead"), ahead > 0 ? `${money(ahead)} the seller would not have had` : `The factory would pay ${money(factory)}`);
+    setText(find(".hall-ahead"), ahead > 0 ? `${money(ahead)} above the example benchmark` : `Example benchmark: ${money(factory)}`);
     hall.classList.toggle("is-ahead", ahead > 0);
 
     let clock = "";

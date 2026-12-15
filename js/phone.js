@@ -118,7 +118,7 @@ function mountPhone(root, session, options) {
     else if (standing === "lead") status = "You lead.";
     else if (standing === "outbid") status = "You are outbid.";
     else if (top) status = `${top.name} leads.`;
-    else status = lot.openingBid === factory ? "Opens at what the factory pays." : "Opening bid.";
+    else status = lot.openingBid === factory ? "Opens at the example benchmark." : "Opening bid.";
     setText(find(".ph-status"), status);
 
     if (options.vibrate && lastStanding === "lead" && standing === "outbid" && phase === "live" && navigator.vibrate) navigator.vibrate([140]);
@@ -138,9 +138,8 @@ function mountPhone(root, session, options) {
     find(".ph-line span").style.transform = `scaleX(${phase === "live" ? Math.min(1, left / lot.seconds) : phase === "ready" ? 1 : 0})`;
 
     const ahead = aheadOfFactory(state);
-    let aheadText = `The factory would pay ${money(factory)} for this box.`;
-    if (phase === "sold" && ahead > 0) aheadText += ` ${money(ahead)} more goes to the seller.`;
-    else if (ahead > 0) aheadText += ` The seller is ${money(ahead)} ahead.`;
+    let aheadText = `Example benchmark: ${money(factory)} for this box.`;
+    if (ahead > 0) aheadText += ` ${money(ahead)} above the benchmark.`;
     setText(find(".ph-ahead"), aheadText);
 
     const canBid = phase === "live" || (options.practice && phase === "ready");
