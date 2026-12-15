@@ -102,6 +102,6 @@ Where things are: `index.html` and `evidence.html` are the two pages, `css/style
 
 ## Credits
 
-We wrote all of the code during the hackathon, except `js/vendor/qrcode.js`, which is Kazuhiko Arase's QR Code Generator (MIT). The footage and most of the photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box actually being sold. Every file, its author and its licence are listed on the [evidence page](https://echorover.github.io/going-once/evidence.html).
+We are team Bueno: Evan Johan Tobias and Sumedh Nitin Jamsandekar. We wrote all of the code during the hackathon, except `js/vendor/qrcode.js`, which is Kazuhiko Arase's QR Code Generator (MIT). The footage and most of the photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box actually being sold. Every file, its author and its licence are listed on the [evidence page](https://echorover.github.io/going-once/evidence.html).
 
 MIT licence.
