@@ -1,7 +1,7 @@
 function mountPhone(root, session, options) {
   const mode = options.mode || "frame";
   root.innerHTML = `
-    <div class="phone-ui ${mode}${options.inert ? " inert" : ""}" data-phase="waiting" data-standing="none" data-call="">
+    <div class="phone-ui ${mode}${options.practice ? " practice" : ""}${options.inert ? " inert" : ""}" data-phase="waiting" data-standing="none" data-call="">
       <div class="ph-top">
         ${options.home ? '<a class="ph-home" href="./">Going Once</a>' : ""}
         <p class="ph-who"></p>
@@ -13,6 +13,7 @@ function mountPhone(root, session, options) {
         <div class="ph-line"><span></span></div>
       </div>
       <div class="ph-mid">
+        <p class="ph-personal" hidden></p>
         <p class="ph-ahead"></p>
         <p class="ph-empty" hidden>Bids will appear here as the auction runs.</p>
         <ol class="ph-feed" aria-label="Bids, newest first"></ol>
@@ -109,7 +110,7 @@ function mountPhone(root, session, options) {
     ui.dataset.digits = String(String(amount).length);
     const mine = standing === "lead";
     const named = Boolean(options.name());
-    setText(find(".ph-who"), named ? options.name() : options.label || "");
+    setText(find(".ph-who"), options.inert ? `${options.label} · Simulated` : options.practice ? `Your account · ${options.name()}` : named ? options.name() : options.label || "");
     setText(find(".ph-lot"), `${lot.title}, ${lot.kilos} kg`);
     if (amount !== shownAmount) {
       setDigits(find(".odo"), amount);
@@ -122,7 +123,7 @@ function mountPhone(root, session, options) {
     else if (standing === "lead") status = options.inert ? "Leading." : "You lead.";
     else if (standing === "outbid") status = options.inert ? "Outbid." : "You are outbid.";
     else if (top) status = top.name === "You" ? "You lead." : `${top.name} leads.`;
-    else status = "Opening bid.";
+    else status = options.inert ? "Ready to bid." : "Place your first bid.";
     setText(find(".ph-status"), status);
 
     if (options.vibrate && lastStanding === "lead" && standing === "outbid" && phase === "live" && navigator.vibrate) navigator.vibrate([140]);
@@ -145,11 +146,17 @@ function mountPhone(root, session, options) {
     let aheadText = `Example benchmark: ${money(factory)} for this box.`;
     if (ahead > 0) aheadText += ` ${money(ahead)} above the benchmark.`;
     setText(find(".ph-ahead"), aheadText);
+    const personal = find(".ph-personal");
+    personal.hidden = !options.inert;
+    if (options.inert) {
+      const ownBids = state.bids.filter((bid) => bid.device === options.device);
+      personal.textContent = ownBids.length ? `Their last bid: ${money(ownBids[ownBids.length - 1].amount)}` : "No bids from this account yet.";
+    }
 
     const canBid = phase === "live" || (options.practice && phase === "ready");
     const showJoin = options.needsJoin && !named && (wantsToJoin || phase === "ready" || phase === "live");
     join.hidden = !showJoin;
-    bar.hidden = options.inert || !(canBid || options.showBar) || showJoin || options.host;
+    bar.hidden = !(canBid || options.showBar) || showJoin || options.host;
     if (!bar.hidden) {
       const base = nextBid(state);
       const step = stepFor(base);
