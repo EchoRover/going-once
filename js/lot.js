@@ -1,5 +1,6 @@
 function money(amount) {
-  return "Dh" + Number(amount).toLocaleString("en-US");
+  const number = Number(amount).toLocaleString("en-US");
+  return LANG === "ar" ? number + " درهم" : "Dh" + number;
 }
 
 function clockText(seconds) {
@@ -49,7 +50,7 @@ function viewOf(session, device) {
 }
 
 function callWords(call) {
-  return { once: "Going once", twice: "Going twice", last: "Last call", sold: "Sold", unsold: "No bids" }[call] || "";
+  return ["once", "twice", "last", "sold", "unsold"].includes(call) ? t(call) : "";
 }
 
 function restartAnimation(node, name) {
@@ -67,4 +68,3 @@ function saveRecord(state, now, id) {
   URL.revokeObjectURL(anchor.href);
 }
 
-const RELAY_TERMS = "No money is taken here. If you win, you pay the seller in person. Your first name and bids pass through a public relay, ntfy.sh, so the room can see them, and stay there about 12 hours.";

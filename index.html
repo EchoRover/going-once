@@ -7,7 +7,7 @@
 <meta name="description" content="A live auction for one box of Liwa dates, on every phone at the festival.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;700;800&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -27,7 +27,7 @@
         <label for="hero-name">Your first name</label>
         <div class="hero-row">
           <input id="hero-name" type="text" maxlength="20" placeholder="Type it here" autocapitalize="words" autocomplete="given-name">
-          <button class="pill solid" type="submit" id="hero-bid">Bid Dh18</button>
+          <button class="pill solid" type="submit" id="hero-bid">Bid Dh40</button>
         </div>
       </form>
     </div>
@@ -36,13 +36,16 @@
   <section class="stage" id="room-demo">
     <div class="stage-head">
       <h2>Take a seat in the room.</h2>
-      <p>Place a bid on your phone. Two simulated bidders join the same practice auction, and the hall screen follows every bid.</p>
+      <div>
+        <p>Place a bid on your phone. Two simulated bidders join the same practice auction, and the hall screen follows every bid.</p>
+        <div class="stage-lang" id="stage-lang"></div>
+      </div>
     </div>
     <div class="scene">
       <div class="scene-hall">
         <div class="device hall-frame"><div id="hall-practice"></div></div>
         <div class="scene-note">
-          <p>Bidding starts from an example benchmark of Dh6 per kilo, based on a farmer's 2017 account. The seller can change the opening price.</p>
+          <p>Bidding opens at the seller's own floor, the least they would take for the box. Nobody can bid under it.</p>
           <p id="print-note" class="print-note" hidden>Your slip is printing just below.</p>
           <button class="pill dark-line" id="run-again" type="button" hidden>Run it again</button>
         </div>
@@ -74,18 +77,27 @@
   <section class="prices" id="prices">
     <div class="prices-inner">
       <h2>One kilo. Two prices.</h2>
-      <p class="prices-lede">In 2017 a Liwa farmer reported Dh6 per kilo for surplus dates. At a 2025 Al Dhafra auction the average was Dh71 per kilo. Each date below is one dirham.</p>
+      <p class="prices-lede">In 2017 a Liwa farmer said the factory paid him Dh6 a kilo for his surplus. Over ten days in October 2026, the Al Dhafra Dates Festival auction sold 37,230 kg for Dh2,422,030: Dh65 a kilo, or Dh214 for the average 3.3 kg box. Each date below is one dirham.</p>
       <div class="piles" id="piles">
         <figure class="pile" data-n="6" data-cols="3">
           <div class="pile-dates"></div>
           <figcaption><b>Dh6</b> reported in 2017</figcaption>
         </figure>
-        <figure class="pile" data-n="71" data-cols="12">
+        <figure class="pile" data-n="65" data-cols="11">
           <div class="pile-dates"></div>
-          <figcaption><b>Dh71</b> auction average in 2025</figcaption>
+          <figcaption><b>Dh65</b> festival auction average, 2026</figcaption>
         </figure>
       </div>
-      <p class="prices-after">These figures are from different years and different dates. They are not a prediction of what a seller will earn.</p>
+      <p class="prices-after">Different years, different dates. Auction boxes are picked and packed. This is not a prediction of what a seller will earn.</p>
+    </div>
+  </section>
+
+  <section class="season" id="season">
+    <div class="season-inner">
+      <h2>The auctions and the crowd miss each other.</h2>
+      <p class="season-lede">Official date auctions run in October in Zayed City and in January in Al Ain and Al Wathba. July in Liwa is for judging rutab. The biggest crowd of the year comes to Liwa in December, and we found no report of a date auction then.</p>
+      <ol class="months" id="months" aria-label="The date season, July to January"></ol>
+      <p class="season-after">Going Once is for that month: one box, at a stall, in front of the people who are already there.</p>
     </div>
   </section>
 
@@ -112,10 +124,12 @@
 </div>
 
 <main id="room" hidden>
+  <div class="room-lang" id="room-lang"></div>
   <div id="room-stage"></div>
 </main>
 
 <script src="js/data.js"></script>
+<script src="js/lang.js"></script>
 <script src="js/auction.js"></script>
 <script src="js/relay.js"></script>
 <script src="js/vendor/qrcode.js"></script>

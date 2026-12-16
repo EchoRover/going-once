@@ -6,8 +6,8 @@ function mountPhone(root, session, options) {
         ${options.home ? '<a class="ph-home" href="./">Going Once</a>' : ""}
         <p class="ph-who"></p>
         <p class="ph-lot"></p>
-        <p class="ph-price-label">Current bid</p>
-        <p class="ph-price"><span class="dh">Dh</span><span class="odo" role="img"></span></p>
+        <p class="ph-price-label"></p>
+        <p class="ph-price"><span class="dh" data-t="dh">Dh</span><span class="odo" role="img"></span></p>
         <p class="ph-status" aria-live="polite"></p>
         <p class="ph-clock"></p>
         <div class="ph-line"><span></span></div>
@@ -15,13 +15,14 @@ function mountPhone(root, session, options) {
       <div class="ph-mid">
         <p class="ph-personal" hidden></p>
         <p class="ph-ahead"></p>
-        <p class="ph-empty" hidden>Bids will appear here as the auction runs.</p>
-        <ol class="ph-feed" aria-label="Bids, newest first"></ol>
+        <p class="ph-empty" hidden data-t="bidsAppear"></p>
+        <ol class="ph-feed" data-t-aria="bidsNewest"></ol>
         <form class="ph-join" hidden novalidate>
-          <label>Your first name<input type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" required></label>
-          <p class="ph-terms">${RELAY_TERMS}</p>
-          <button class="pill solid" type="submit">Join the bidding</button>
+          <label><span data-t="firstName"></span><input type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" required></label>
+          <p class="ph-terms" data-t="relayTerms"></p>
+          <button class="pill solid" type="submit" data-t="joinBidding"></button>
         </form>
+        <p class="ph-arabic" data-t="arabicNote"></p>
         <p class="ph-note" role="status"></p>
         <div class="ph-slip" hidden></div>
       </div>
@@ -34,6 +35,13 @@ function mountPhone(root, session, options) {
 
   const find = (selector) => root.querySelector(selector);
   const ui = find(".phone-ui");
+  markLangable(ui);
+  paintWords(ui);
+  onLang(() => {
+    paintWords(ui);
+    shownBids = -1;
+    render();
+  });
   const bar = find(".ph-bar");
   const join = find(".ph-join");
   const feed = find(".ph-feed");
@@ -65,7 +73,7 @@ function mountPhone(root, session, options) {
     if (options.practice && state.startedAt === null) await session.send({ type: "start", device: options.device });
     const sent = await session.send({ type: "bid", name: options.name(), amount, device: options.device });
     sending = false;
-    if (!sent) note = "That bid did not go through. Check the connection and try again.";
+    if (!sent) note = "bidFailed";
     render();
   }
 
@@ -75,7 +83,7 @@ function mountPhone(root, session, options) {
       event.preventDefault();
       const name = cleanName(join.querySelector("input").value);
       if (!name) {
-        note = "Type a first name to join.";
+        note = "typeName";
         render();
         return;
       }
@@ -84,7 +92,7 @@ function mountPhone(root, session, options) {
       note = "";
       render();
       const sent = await session.send({ type: "join", name, device: options.device });
-      if (!sent) note = "You are in, but the room could not be told. Your first bid will do it.";
+      if (!sent) note = "inNotTold";
       render();
     });
   }
@@ -96,34 +104,36 @@ function mountPhone(root, session, options) {
     ui.dataset.standing = standing;
     ui.dataset.call = call;
     if (!v.open) {
-      setText(find(".ph-lot"), session.reached() ? "This lot is not open." : "Looking for the lot.");
-      setText(find(".ph-status"), session.reached() ? "Lots are kept for about 12 hours. Ask the seller for a new code." : "");
+      setText(find(".ph-lot"), session.reached() ? t("lotNotOpen") : t("lookingLot"));
+      setText(find(".ph-status"), session.reached() ? t("keptHours") : "");
       bar.hidden = true;
       join.hidden = true;
       return;
     }
     const lot = state.lot;
-    const factory = factoryValue(lot);
+    const floor = floorOf(lot);
     const amount = top ? top.amount : lot.openingBid;
-    setText(find(".ph-price-label"), top ? "Current bid" : "Opening bid");
+    setText(find(".ph-price-label"), top ? t("currentBid") : t("openingBid"));
     find(".ph-empty").hidden = Boolean(top) || options.inert || phase !== "ready";
     ui.dataset.digits = String(String(amount).length);
     const mine = standing === "lead";
     const named = Boolean(options.name());
-    setText(find(".ph-who"), options.inert ? `${options.label} · Simulated` : options.practice ? `Your account · ${options.name()}` : named ? options.name() : options.label || "");
-    setText(find(".ph-lot"), `${lot.title}, ${lot.kilos} kg`);
+    const label = options.labelKey ? t(options.labelKey, options.labelVars) : options.label || "";
+    const myName = options.name() === "You" ? t("you") : options.name();
+    setText(find(".ph-who"), options.inert ? t("simulatedAccount", { label }) : options.practice ? t("yourAccount", { name: myName }) : named ? options.name() : label);
+    setText(find(".ph-lot"), t("lotLine", { title: lotTitle(lot), kilos: lot.kilos }));
     if (amount !== shownAmount) {
       setDigits(find(".odo"), amount);
       shownAmount = amount;
     }
 
     let status = "";
-    if (phase === "sold") status = mine ? (options.inert ? "Won the lot." : "You won it.") : `Sold to ${top.name}.`;
-    else if (phase === "unsold") status = "No bids. The box stays with the seller.";
-    else if (standing === "lead") status = options.inert ? "Leading." : "You lead.";
-    else if (standing === "outbid") status = options.inert ? "Outbid." : "You are outbid.";
-    else if (top) status = top.name === "You" ? "You lead." : `${top.name} leads.`;
-    else status = options.inert ? "Ready to bid." : "Place your first bid.";
+    if (phase === "sold") status = mine ? (options.inert ? t("wonLot") : t("youWon")) : t("soldTo", { name: bidderName(top.name) });
+    else if (phase === "unsold") status = t("noBidsStays");
+    else if (standing === "lead") status = options.inert ? t("leading") : t("youLead");
+    else if (standing === "outbid") status = options.inert ? t("outbid") : t("youOutbid");
+    else if (top) status = top.name === "You" ? t("youLead") : t("leads", { name: bidderName(top.name) });
+    else status = options.inert ? t("readyToBid") : t("placeFirst");
     setText(find(".ph-status"), status);
 
     if (options.vibrate && lastStanding === "lead" && standing === "outbid" && phase === "live" && navigator.vibrate) navigator.vibrate([140]);
@@ -131,9 +141,9 @@ function mountPhone(root, session, options) {
 
     let clock = "";
     if (call === "once" || call === "twice" || call === "last") clock = callWords(call);
-    else if (phase === "ready") clock = options.practice ? "Bid to start the clock" : options.label ? "" : "Waiting for the seller to start";
-    else if (phase === "live") clock = `${clockText(left)} left`;
-    else clock = "Closed";
+    else if (phase === "ready") clock = options.practice ? t("bidToStart") : options.label || options.labelKey ? "" : t("waitingSeller");
+    else if (phase === "live") clock = t("left", { clock: clockText(left) });
+    else clock = t("closed");
     const clockNode = find(".ph-clock");
     if (clockNode.textContent !== clock) {
       setText(clockNode, clock);
@@ -142,15 +152,13 @@ function mountPhone(root, session, options) {
     clockNode.dataset.call = call;
     find(".ph-line span").style.transform = `scaleX(${phase === "live" ? Math.min(1, left / lot.seconds) : phase === "ready" ? 1 : 0})`;
 
-    const ahead = aheadOfFactory(state);
-    let aheadText = `Example benchmark: ${money(factory)} for this box.`;
-    if (ahead > 0) aheadText += ` ${money(ahead)} above the benchmark.`;
-    setText(find(".ph-ahead"), aheadText);
+    const ahead = aboveFloor(state);
+    setText(find(".ph-ahead"), ahead > 0 ? t("aboveFloor", { ahead: money(ahead) }) + "." : t("floorLine", { floor: money(floor) }));
     const personal = find(".ph-personal");
     personal.hidden = !options.inert;
     if (options.inert) {
       const ownBids = state.bids.filter((bid) => bid.device === options.device);
-      personal.textContent = ownBids.length ? `Their last bid: ${money(ownBids[ownBids.length - 1].amount)}` : "No bids from this account yet.";
+      setText(personal, ownBids.length ? t("theirLast", { amount: money(ownBids[ownBids.length - 1].amount) }) : t("noBidsAccount"));
     }
 
     const canBid = phase === "live" || (options.practice && phase === "ready");
@@ -162,13 +170,13 @@ function mountPhone(root, session, options) {
       const step = stepFor(base);
       [base, base + step, base + step * 4].forEach((value, i) => {
         buttons[i].dataset.amount = value;
-        buttons[i].textContent = i === 0 ? `Bid ${money(value)}` : money(value);
+        setText(buttons[i], i === 0 ? t("bidAmount", { amount: money(value) }) : money(value));
         buttons[i].disabled = Boolean(options.inert) || !canBid || mine || sending;
       });
     }
-    if (options.needsJoin && named && phase === "ready") note = note || `You are in as ${options.name()}.`;
-    if (phase !== "ready" && note.startsWith("You are in as")) note = "";
-    setText(find(".ph-note"), note);
+    if (options.needsJoin && named && phase === "ready") note = note || "youAreIn";
+    if (phase !== "ready" && note === "youAreIn") note = "";
+    setText(find(".ph-note"), note ? t(note, { name: options.name() }) : "");
 
     if (state.bids.length !== shownBids) {
       const fresh = shownBids >= 0 && state.bids.length > shownBids;
@@ -177,7 +185,7 @@ function mountPhone(root, session, options) {
         const item = document.createElement("li");
         if (i === 0 && fresh) item.className = "in";
         const who = document.createElement("b");
-        who.textContent = bid.device === options.device && !options.inert ? "You" : bid.name;
+        who.textContent = bid.device === options.device && !options.inert ? t("you") : bidderName(bid.name);
         const what = document.createElement("span");
         what.textContent = money(bid.amount);
         item.append(who, what);

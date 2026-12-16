@@ -13,17 +13,16 @@ function mountSlip(root, options) {
               <h3 class="slip-title"></h3>
               <p class="slip-sub"></p>
               <dl class="slip-rows">
-                <div><dt>Opened at</dt><dd data-k="open"></dd></div>
-                <div><dt>People who bid</dt><dd data-k="bidders"></dd></div>
-                <div><dt>Sold to</dt><dd data-k="winner"></dd></div>
-                <div><dt>Sold for</dt><dd data-k="final"></dd></div>
-                <div><dt>Example benchmark</dt><dd data-k="factory"></dd></div>
+                <div><dt data-t="sellersFloor"></dt><dd data-k="open"></dd></div>
+                <div><dt data-t="peopleWhoBid"></dt><dd data-k="bidders"></dd></div>
+                <div><dt data-t="soldToRow"></dt><dd data-k="winner"></dd></div>
+                <div><dt data-t="soldFor"></dt><dd data-k="final"></dd></div>
               </dl>
               <p class="slip-diff"><b data-k="diff"></b><span data-k="diffnote"></span></p>
               <p class="slip-foot"></p>
             </div>
             <div class="slip-face slip-back" aria-hidden="true">
-              <h3 class="slip-title">Every bid, in order</h3>
+              <h3 class="slip-title" data-t="everyBid"></h3>
               <ol class="slip-bids"></ol>
               <p class="slip-foot"></p>
             </div>
@@ -33,8 +32,8 @@ function mountSlip(root, options) {
       <div class="slip-slot"></div>
     </div>
     <div class="slip-actions">
-      <button class="pill dark-line" type="button" data-act="flip" hidden>Turn it over</button>
-      <button class="pill solid" type="button" data-act="save" hidden>Save the record</button>
+      <button class="pill dark-line" type="button" data-act="flip" hidden data-t="turnOver"></button>
+      <button class="pill solid" type="button" data-act="save" hidden data-t="saveRecord"></button>
     </div>`;
 
   const find = (selector) => root.querySelector(selector);
@@ -48,10 +47,19 @@ function mountSlip(root, options) {
   let latest = null;
   let shown = "";
   let printTimer = null;
+  markLangable(tray);
+  markLangable(find(".slip-actions"));
+  paintWords(root);
+  onLang(() => {
+    paintWords(root);
+    if (slip.classList.contains("flipped")) setText(flipButton, t("turnBack"));
+    shown = "";
+    if (latest && (!closed || tray.dataset.printed === "true")) paint(latest);
+  });
 
   flipButton.addEventListener("click", () => {
     const flipped = slip.classList.toggle("flipped");
-    flipButton.textContent = flipped ? "Turn it back" : "Turn it over";
+    flipButton.textContent = flipped ? t("turnBack") : t("turnOver");
     find(".slip-front").setAttribute("aria-hidden", String(flipped));
     find(".slip-back").setAttribute("aria-hidden", String(!flipped));
   });
@@ -76,38 +84,35 @@ function mountSlip(root, options) {
   });
 
   function paint(data) {
-    const key = JSON.stringify([data.phase, data.title, data.kilos, data.seller, data.winner, data.finalBid, data.bids.length]);
+    const key = JSON.stringify([LANG, data.phase, data.title, data.kilos, data.seller, data.winner, data.finalBid, data.bids.length]);
     if (key === shown) return;
     shown = key;
     const isClosed = data.phase === "sold" || data.phase === "unsold";
-    setText(find(".slip-front .slip-title"), data.title);
-    setText(find(".slip-sub"), `${data.kilos} kg, from ${data.seller}`);
-    setText(find(".slip-code"), options.code);
+    setText(find(".slip-front .slip-title"), lotTitle(data));
+    setText(find(".slip-sub"), t("slipSub", { kilos: data.kilos, seller: lotSeller(data) }));
+    setText(find(".slip-code"), options.practice ? t("practiceCode") : options.code);
     setText(value("open"), money(data.openingBid));
     setText(value("bidders"), isClosed || data.bids.length ? String(data.bidders) : "");
-    setText(value("winner"), data.sold ? data.winner : "");
+    setText(value("winner"), data.sold ? bidderName(data.winner) : "");
     setText(value("final"), data.sold ? money(data.finalBid) : "");
-    setText(value("factory"), money(data.factory));
     if (data.sold) {
-      setText(value("diff"), money(data.ahead));
-      setText(value("diffnote"), data.ahead > 0 ? "above the example benchmark." : "no higher than the example benchmark.");
+      setText(value("diff"), data.ahead > 0 ? money(data.ahead) : "");
+      setText(value("diffnote"), data.ahead > 0 ? t("aboveFloorSlip") : t("atFloorSlip"));
     } else if (data.phase === "unsold") {
-      setText(value("diff"), "No bids.");
-      setText(value("diffnote"), "The box stays with the seller.");
+      setText(value("diff"), t("unsold") + ".");
+      setText(value("diffnote"), t("boxStays") + ".");
     } else {
       setText(value("diff"), "");
       setText(value("diffnote"), "");
     }
-    const foot = options.practice
-      ? "Practice round. Nothing was sold."
-      : "The winner pays the seller in person. No money is taken here.";
+    const foot = options.practice ? t("practiceFoot") : t("realFoot");
     root.querySelectorAll(".slip-foot").forEach((node) => setText(node, foot));
     const list = find(".slip-bids");
     list.innerHTML = "";
     if (!data.bids.length) {
       const item = document.createElement("li");
       item.className = "none";
-      item.textContent = "Nobody bid.";
+      item.textContent = t("nobodyBid");
       list.appendChild(item);
     }
     data.bids.forEach((bid) => {
@@ -115,7 +120,7 @@ function mountSlip(root, options) {
       const when = document.createElement("span");
       when.textContent = "+" + slipDuration(bid.after);
       const who = document.createElement("b");
-      who.textContent = bid.name;
+      who.textContent = bidderName(bid.name);
       const amount = document.createElement("span");
       amount.textContent = money(bid.amount);
       item.append(when, who, amount);
@@ -154,7 +159,7 @@ function mountSlip(root, options) {
     clearTimeout(printTimer);
     tray.dataset.printed = options.hidden ? "hidden" : "false";
     slip.classList.remove("flipped");
-    flipButton.textContent = "Turn it over";
+    flipButton.textContent = t("turnOver");
     flipButton.hidden = true;
     saveButton.hidden = true;
   }
@@ -167,46 +172,52 @@ function mountSlipForm(root, options) {
     <form class="slip-tilt form-tilt" novalidate>
       <div class="slip slip-blank">
         <div class="slip-face slip-front">
-          <div class="slip-head"><span class="slip-mark">Going Once</span><span class="slip-code">Blank slip</span></div>
-          <label class="fill big" for="f-title">What is in the box
+          <div class="slip-head"><span class="slip-mark">Going Once</span><span class="slip-code" data-t="blankSlip"></span></div>
+          <label class="fill big" for="f-title"><span data-t="whatInBox"></span>
             <input id="f-title" name="title" type="text" maxlength="20" value="Khalas dates" autocomplete="off" required>
           </label>
           <div class="fill-row">
-            <label class="fill" for="f-kilos">Kilos
+            <label class="fill" for="f-kilos"><span data-t="kilos"></span>
               <input id="f-kilos" name="kilos" type="number" inputmode="decimal" min="0.5" max="500" step="0.5" value="3" required>
             </label>
-            <label class="fill" for="f-open">Opening bid, Dh
-              <input id="f-open" name="openingBid" type="number" inputmode="numeric" min="1" max="100000" step="1" value="18" required>
+            <label class="fill" for="f-open"><span data-t="yourFloor"></span>
+              <input id="f-open" name="openingBid" type="number" inputmode="numeric" min="1" max="100000" step="1" required aria-describedby="f-floor-help">
             </label>
           </div>
-          <label class="fill" for="f-seller">Who is selling it
-            <input id="f-seller" name="seller" type="text" maxlength="40" placeholder="The farm or family" autocomplete="off" required>
+          <label class="fill" for="f-seller"><span data-t="whoSelling"></span>
+            <input id="f-seller" name="seller" type="text" maxlength="40" data-t-ph="farmOrFamily" autocomplete="off" required>
           </label>
           <fieldset class="fill-time">
-            <legend>How long the bidding runs</legend>
-            <label class="choice"><input type="radio" name="seconds" value="60"><span>1 minute</span></label>
-            <label class="choice"><input type="radio" name="seconds" value="120" checked><span>2 minutes</span></label>
-            <label class="choice"><input type="radio" name="seconds" value="300"><span>5 minutes</span></label>
+            <legend data-t="howLong"></legend>
+            <label class="choice"><input type="radio" name="seconds" value="60"><span data-t="min1"></span></label>
+            <label class="choice"><input type="radio" name="seconds" value="120" checked><span data-t="min2"></span></label>
+            <label class="choice"><input type="radio" name="seconds" value="300"><span data-t="min5"></span></label>
           </fieldset>
-          <p class="slip-diff"><b id="f-factory">Dh18</b><span>is an example benchmark based on Dh6/kg in 2017. You can change the opening bid.</span></p>
-          <p class="slip-terms">No money is taken on this page. The winner pays the seller in person. First names and bids pass through a public relay, ntfy.sh, so the room can see them live, and stay there about 12 hours.</p>
-          <button class="pill solid" type="submit">Open the lot</button>
+          <p class="slip-help" id="f-floor-help" data-t="floorHelp"></p>
+          <p class="slip-context" id="f-context"></p>
+          <p class="slip-terms" data-t="slipTerms"></p>
+          <button class="pill solid" type="submit" data-t="openLot"></button>
           <p class="form-error" id="form-error" role="alert" hidden></p>
+          <p class="slip-arabic" data-t="arabicNote"></p>
         </div>
       </div>
     </form>`;
   const form = root.querySelector("form");
   const kilos = form.querySelector("#f-kilos");
-  const opening = form.querySelector("#f-open");
-  const factory = form.querySelector("#f-factory");
+  const context = form.querySelector("#f-context");
   const slip = form.querySelector(".slip");
-  let openingTouched = false;
-  opening.addEventListener("input", () => { openingTouched = true; });
-  kilos.addEventListener("input", () => {
+  markLangable(form);
+  const showContext = () => {
     const value = Number(kilos.value);
-    if (value > 0) factory.textContent = money(Math.round(value * FACTORY_DH_PER_KG));
-    if (!openingTouched && value > 0) opening.value = Math.max(1, Math.round(value * FACTORY_DH_PER_KG));
-  });
+    setText(context, value > 0 ? t("contextLine", { perKg: CONTEXT_DH_PER_KG, amount: money(contextValue({ kilos: value })), kilos: value }) : "");
+  };
+  const repaint = () => {
+    paintWords(form);
+    showContext();
+  };
+  repaint();
+  onLang(repaint);
+  kilos.addEventListener("input", showContext);
 
   form.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch" || form.matches(":focus-within")) return;
@@ -236,7 +247,7 @@ function mountSlipForm(root, options) {
     });
     error.hidden = true;
     if (!lot) {
-      error.textContent = "Fill in what is in the box, its weight, a whole-dirham opening bid and who is selling it.";
+      error.textContent = t("formError");
       error.hidden = false;
       return;
     }
@@ -245,7 +256,7 @@ function mountSlipForm(root, options) {
     const sent = await options.onOpen(lot);
     button.disabled = false;
     if (!sent) {
-      error.textContent = "The relay could not be reached. Check the connection and try again.";
+      error.textContent = t("relayDown");
       error.hidden = false;
     }
   });
