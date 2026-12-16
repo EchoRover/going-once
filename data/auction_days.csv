@@ -1,0 +1,30 @@
+festival,edition,festival_day,date,date_confidence,kind,kg,boxes,dh,dh_note,top_box_dh,top_box_variety,source_url,checked,note
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),1,2024-10-11,firm,day,4277,1296,16600,,1200,Umm Al Dahn,https://abudhabienv.ae/ليوا-للتمور-يتوج-الفائزين-بـ-نخبة-ليو/,table,"Dh3.9 a kilo. Likely a typo in the press release (160,600?). Kept as printed, left out of the summary."
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),1-2,2024-10-11/2024-10-12,firm,two days,8459,2563,360220,,,,https://abudhabienv.ae/مزاد-ليوا-للتمور-يسجل-بيع-أكثر-من-8-أطنا/,table,Days 1 and 2 together. Not used as a day.
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),3,2024-10-13,firm,day,4218,1278,147750,,,,https://alwatan.ae/posts/1455351,table,
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),,2024-10-15,weak,day,4330,1312,195620,,1050,Khalas,https://alwatan.ae/posts/1457034,table,Report does not name the day. Date inferred.
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),,2024-10-17,medium,day,4878,1478,280250,,1800,Umm Al Dahn,https://alwatan.ae/posts/1458854,table,Report says yesterday.
+"Liwa Date Festival and Auction, Zayed City",2024 (3rd),all,2024-10-11/2024-10-20,firm,festival total,45000,13986,2067150,,2500,Umm Al Dahn,https://enn.ae/469441/,re-read,"WAM text. Also Abu Dhabi Media Office, 27 Oct 2024. 71,000 visitors."
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),1,2025-10-17,firm,day,3630,1210,72000,more than,550,Zamli,https://abudhabienv.ae/6-9-%d8%b7%d9%86-%d9%85%d9%86-%d8%a7%d9%84%d8%aa%d9%85%d9%88%d8%b1-%d8%a7%d9%84%d9%81%d8%a7%d8%ae%d8%b1%d8%a9-%d9%85%d8%b9-%d8%a7%d9%86%d8%b7%d9%84%d8%a7%d9%82-%d9%81%d8%b9%d8%a7%d9%84%d9%8a%d8%a7/,table,"Sales given as more than Dh72,000."
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),2,2025-10-18,firm,day,3220,1073,244000,more than,760,Nawader,https://abudhabienv.ae/الظفرة-للتمور-يتوج-الفائزين-ويسجل-مبي/,table,"Sales given as more than Dh244,000."
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),,2025-10-20,medium,day,2775,925,232890,,1100,Nawader,https://abudhabienv.ae/الظفرة-للتمور-يتوج-الفائزين-في-مزاينة/,table,Report says yesterday.
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),,2025-10-21,weak,day,5054,1688,312940,,1720,Umm Al Dahn,https://abudhabienv.ae/الظفرة-للتمور-مشاركات-متميزة-في-مزاين/,table,Date inferred from publication date.
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),,2025-10-22,weak,day,5049,1683,292690,,1950,Zamli,https://abudhabienv.ae/الظفرة-للتمور-يواصل-فعالياته-ويتوج/,table,Date inferred from publication date.
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),,2025-10-23,weak,day,4014,1338,208670,,2500,Zamli,https://abudhabienv.ae/الظفرة-للتمور-إيتو-الفائزين-في-مسابق/,table,Date inferred from publication date.
+"Al Dhafra Dates Festival and Auction, Zayed City",2025 (4th),,2025-10-24,weak,day,5076,1692,361660,,2500,Zamli,https://abudhabienv.ae/الظفرة-للتمور-يتوج-الفائزين-في-مزاين/,re-read,"Same figures as Gulf News, 25 Oct 2025 (""in the daily dates auction""), which gives no date."
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),1,2026-10-16,firm,day,2937,890,110900,,600,Dabbas,https://emirates24.net/local/1910/118821/,re-read,WAM text.
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),2,2026-10-17,firm,day,4224,1280,349100,,2100,Nawader,https://emirates24.net/local/1910/118821/,re-read,WAM text.
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),3,2026-10-18,firm,day,4558,1381,489900,,2500,Nukhba,https://emirates24.net/local/1910/118821/,re-read,Report of 19 Oct gives days 1 and 2 and then yesterday.
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),4,2026-10-19,firm,day,2703,819,142600,,900,Zamli,https://alwatan.ae/posts/1643603,re-read,"Also WAM Arabic, 20 Oct 2026: https://www.wam.ae/ar/article/c2u6hat"
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),7,2026-10-22,firm,day,3469,1051,261750,,3100,Zamli,https://www.aletihad.ae/news/الإمارات/4700801/261-7-ألف-درهم-مبيعات-المزاد-في--الظفرة-للتمور,re-read,"Al Ittihad says the seventh day. Also Al Khaleej, 24 Oct 2026."
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),8,2026-10-23,medium,day,5085,1541,262060,,700,Umm Al Dahn,https://enn.ae/545640/,re-read,WAM text dated 24 Oct says yesterday.
+"Al Dhafra Dates Festival and Auction, Zayed City",2026 (5th),all,2026-10-16/2026-10-25,firm,festival total,37230,11308,2422030,,3100,Zamli,https://www.aletihad.ae/news/الإمارات/4701364/مهرجان-الظفرة-للتمور-يختتم-فعالياته-بمدينة-زايد,re-read,"Al Ittihad, 26 Oct 2026."
+Al Ain Date Festival,2025 (1st),1,2025-01-03,firm,day,2500,756,38450,,390,Fard,https://abudhabienv.ae/العين-للتمور-يتوج-الفائزين-بمزاينة-ا/,table,
+Al Ain Date Festival,2025 (1st),2,2025-01-04,firm,day,2320,702,87380,,510,Zamli,https://alwatan.ae/posts/1504478,table,
+Al Ain Date Festival,2025 (1st),3,2025-01-05,firm,day,3520,1064,139980,,4000,Zamli,https://alwatan.ae/posts/1504919,table,
+Al Ain Date Festival,2025 (1st),4,2025-01-06,firm,day,2380,721,83580,,3000,Zamli,https://enn.ae/479141/,table,
+Al Ain Date Festival,2025 (1st),5,2025-01-07,medium,day,2510,760,163880,,2800,Saqai,https://alwatan.ae/posts/1506363,table,Report says yesterday.
+Al Ain Date Festival,2025 (1st),6,2025-01-08,firm,day,1800,543,493710,,11000,Zamli,https://alwatan.ae/posts/1507051,re-read,Final day. The best boxes sold then.
+Al Ain Date Festival,2025 (1st),all,2025-01-03/2025-01-08,firm,festival total,12100,3663,1007000,,11000,Zamli,https://alwatan.ae/posts/1507051,re-read,"40,000 visitors in six days."
+Al Wathba Date Festival,2026 (3rd),1,2026-01-15,medium,day,460,160,33550,,800,Zamli,https://alwatan.ae/posts/1592751,re-read,Opening day. Date inferred.
+Al Wathba Date Festival,2026 (3rd),3,2026-01-17,medium,day,666,222,22440,,400,Nabtat Mazroui,https://alwatan.ae/posts/1592937,table,Date inferred.
