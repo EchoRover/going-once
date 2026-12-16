@@ -4,8 +4,8 @@ const assert = require("assert");
 
 const context = vm.createContext({});
 const source = ["js/data.js", "js/auction.js"].map((file) => fs.readFileSync(__dirname + "/" + file, "utf8")).join("\n");
-vm.runInContext(source + "\nthis.api = { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf };", context);
-const { readAuction, highestBid, nextBid, phaseAt, secondsLeft, factoryValue, aheadOfFactory, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf } = context.api;
+vm.runInContext(source + "\nthis.api = { readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG };", context);
+const { readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG } = context.api;
 
 const lot = { title: "Khalas dates", kilos: 3, seller: "Test farm", openingBid: 18, seconds: 120 };
 const open = { type: "open", lot, device: "host", at: 1000 };
@@ -24,13 +24,14 @@ let state = readAuction([open, start]);
 assert.strictEqual(phaseAt(state, 1011), "live");
 assert.strictEqual(secondsLeft(state, 1010), 120);
 assert.strictEqual(nextBid(state), 18);
-assert.strictEqual(factoryValue(state.lot), 18);
+assert.strictEqual(floorOf(state.lot), 18, "the floor is the seller's own opening bid");
+assert.strictEqual(contextValue(state.lot), 3 * 65, "context is the 2026 festival average per kilo times the weight");
 
 state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 20, 1021), bid("b", "Arjun", 23, 1022), bid("a", "Sara", 23, 1023), bid("a", "Sara", 28, 1024), bid("b", "", 40, 1025), bid("b", "Arjun", 33.5, 1026)]);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(state.bids.map((b) => [b.name, b.amount]))), [["Sara", 18], ["Arjun", 23], ["Sara", 28]], "low, unnamed and fractional bids are dropped");
 assert.strictEqual(highestBid(state).name, "Sara");
 assert.strictEqual(nextBid(state), 33);
-assert.strictEqual(aheadOfFactory(state), 10);
+assert.strictEqual(aboveFloor(state), 10);
 
 state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("a", "Sara", 30, 1021)]);
 assert.strictEqual(state.bids.length, 1, "the leader cannot outbid herself");
@@ -54,7 +55,10 @@ const record = auctionRecord(readAuction([open, start, bid("a", "Sara", 18, 1020
 assert.strictEqual(record.phase, "sold");
 assert.strictEqual(record.winner, "Arjun");
 assert.strictEqual(record.finalBid, 60);
-assert.strictEqual(record.aheadOfFactory, 42);
+assert.strictEqual(record.aboveFloor, 42);
+assert.strictEqual(record.sellersFloor, 18);
+assert.strictEqual(record.context.dhPerKg, 65);
+assert.strictEqual(record.context.forThisWeight, 195);
 assert.strictEqual(record.biddersWhoBid, 2);
 
 assert.strictEqual(callAt(readAuction([open]), 1005), "", "nothing is called before the start");
@@ -76,20 +80,21 @@ assert.strictEqual(standingOf(state, "c"), "none", "someone who has not bid is n
 assert.strictEqual(standingOf(readAuction([open, start]), "a"), "none");
 
 let ladder = ladderOf(readAuction([open, start]));
-assert.strictEqual(ladder.factory, 18);
+assert.strictEqual(ladder.floor, 18);
 assert.strictEqual(ladder.ceiling, 36);
-assert.strictEqual(ladder.factoryShare, 0.5);
+assert.strictEqual(ladder.floorShare, 0.5);
 assert.strictEqual(ladder.priceShare, 0, "nothing is filled before the first bid");
 assert.strictEqual(ladder.ahead, 0);
 ladder = ladderOf(readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 60, 1030)]));
 assert.strictEqual(ladder.ahead, 42);
 assert.ok(ladder.ceiling >= 60 / 0.86, "the scale grows so the top bid always fits");
-assert.ok(ladder.priceShare > ladder.factoryShare && ladder.priceShare <= 0.86);
+assert.ok(ladder.priceShare > ladder.floorShare && ladder.priceShare <= 0.86);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(ladder.rungs.map((r) => [r.name, r.amount]))), [["Sara", 18], ["Arjun", 60]]);
 assert.strictEqual(ladder.rungs[1].share, ladder.priceShare);
-ladder = ladderOf(readAuction([{ ...open, lot: { ...lot, openingBid: 5 } }, start, bid("a", "Sara", 5, 1020)]));
-assert.strictEqual(ladder.ahead, 0, "a bid under the factory price puts the seller ahead by nothing");
-assert.ok(ladder.priceShare < ladder.factoryShare);
+ladder = ladderOf(readAuction([{ ...open, lot: { ...lot, openingBid: 5 } }, start, bid("a", "Sara", 3, 1020), bid("a", "Sara", 5, 1021)]));
+assert.strictEqual(ladder.rungs.length, 1, "a bid under the seller's floor is dropped");
+assert.strictEqual(ladder.ahead, 0, "a sale at the floor is nothing above it");
+assert.strictEqual(ladder.priceShare, ladder.floorShare);
 
 state = readAuction([open, start, bid("a", "Sara", 18, 1020), bid("b", "Arjun", 60, 1030)]);
 assert.deepStrictEqual(JSON.parse(JSON.stringify(bidLog(state).map((b) => [b.name, b.amount, b.after]))), [["Sara", 18, 10], ["Arjun", 60, 20]]);
@@ -101,7 +106,7 @@ slip = slipOf(state, 2000);
 assert.strictEqual(slip.sold, true);
 assert.strictEqual(slip.winner, "Arjun");
 assert.strictEqual(slip.finalBid, 60);
-assert.strictEqual(slip.factory, 18);
+assert.strictEqual(slip.floor, 18);
 assert.strictEqual(slip.ahead, 42);
 assert.strictEqual(slip.bidders, 2);
 assert.strictEqual(slip.bids.length, 2);
@@ -109,5 +114,12 @@ slip = slipOf(readAuction([open, start]), 2000);
 assert.strictEqual(slip.phase, "unsold");
 assert.strictEqual(slip.sold, false);
 assert.strictEqual(slip.bids.length, 0);
+
+assert.strictEqual(Math.round(FESTIVAL_2026.dhPerBox), 214, "2026: Dh2,422,030 over 11,308 boxes");
+assert.strictEqual(Math.round(FESTIVAL_2026.dhPerKg), 65, "2026: Dh2,422,030 over 37,230 kg");
+assert.strictEqual(FESTIVAL_2026.kgPerBox.toFixed(1), "3.3");
+assert.strictEqual(Math.round(FESTIVAL_2024.dhPerKg), 46, "2024: Dh2,067,150 over 45,000 kg");
+assert.strictEqual(Math.round(FESTIVAL_2024.dhPerBox), 148);
+assert.strictEqual(CONTEXT_DH_PER_KG, 65);
 
 console.log("auction.js: all checks pass");

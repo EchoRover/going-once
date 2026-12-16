@@ -88,13 +88,17 @@ function secondsLeft(state, now) {
   return Math.max(0, Math.ceil(state.endsAt - now));
 }
 
-function factoryValue(lot) {
-  return Math.round(lot.kilos * FACTORY_DH_PER_KG);
+function floorOf(lot) {
+  return lot.openingBid;
 }
 
-function aheadOfFactory(state) {
+function contextValue(lot) {
+  return Math.round(lot.kilos * CONTEXT_DH_PER_KG);
+}
+
+function aboveFloor(state) {
   const top = highestBid(state);
-  return top ? Math.max(0, top.amount - factoryValue(state.lot)) : 0;
+  return top ? Math.max(0, top.amount - floorOf(state.lot)) : 0;
 }
 
 function auctionRecord(state, now) {
@@ -104,11 +108,11 @@ function auctionRecord(state, now) {
     phase: phaseAt(state, now),
     startedAt: state.startedAt === null ? null : new Date(state.startedAt * 1000).toISOString(),
     endedAt: state.endsAt === null ? null : new Date(state.endsAt * 1000).toISOString(),
-    factoryPricePerKg: FACTORY_DH_PER_KG,
-    factoryValue: state.lot ? factoryValue(state.lot) : null,
+    sellersFloor: state.lot ? floorOf(state.lot) : null,
     finalBid: top ? top.amount : null,
     winner: top ? top.name : null,
-    aheadOfFactory: state.lot ? aheadOfFactory(state) : null,
+    aboveFloor: state.lot ? aboveFloor(state) : null,
+    context: state.lot ? { note: "Festival auction average for this weight, October 2026. Context only, not a quote.", dhPerKg: CONTEXT_DH_PER_KG, forThisWeight: contextValue(state.lot) } : null,
     biddersWhoBid: new Set(state.bids.map((bid) => bid.device)).size,
     peopleInTheRoom: state.people.length,
     bids: state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, at: new Date(bid.at * 1000).toISOString() })),
@@ -135,17 +139,17 @@ function standingOf(state, device) {
 }
 
 function ladderOf(state) {
-  const factory = factoryValue(state.lot);
+  const floor = floorOf(state.lot);
   const top = highestBid(state);
-  const price = top ? top.amount : state.lot.openingBid;
-  let ceiling = Math.max(factory, state.lot.openingBid, 1) * 2;
+  const price = top ? top.amount : floor;
+  let ceiling = Math.max(floor, 1) * 2;
   while (price > ceiling * 0.86) ceiling = Math.ceil((ceiling * 1.5) / 5) * 5;
   return {
-    factory,
+    floor,
     price,
     ceiling,
-    ahead: aheadOfFactory(state),
-    factoryShare: Math.min(1, factory / ceiling),
+    ahead: aboveFloor(state),
+    floorShare: Math.min(1, floor / ceiling),
     priceShare: top ? top.amount / ceiling : 0,
     rungs: state.bids.map((bid) => ({ name: bid.name, amount: bid.amount, device: bid.device, share: bid.amount / ceiling })),
   };
@@ -165,12 +169,12 @@ function slipOf(state, now) {
     kilos: lot.kilos,
     seller: lot.seller,
     openingBid: lot.openingBid,
-    factory: factoryValue(lot),
+    floor: floorOf(lot),
     sold: phase === "sold",
     winner: phase === "sold" ? top.name : "",
     winnerDevice: phase === "sold" ? top.device : "",
     finalBid: phase === "sold" ? top.amount : null,
-    ahead: phase === "sold" ? aheadOfFactory(state) : 0,
+    ahead: phase === "sold" ? aboveFloor(state) : 0,
     bidders: new Set(state.bids.map((bid) => bid.device)).size,
     closedAt: state.endsAt === null ? null : state.endsAt,
     bids: bidLog(state),
