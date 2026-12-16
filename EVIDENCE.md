@@ -1,28 +1,103 @@
-# Tests with real people
+# Evidence and test plan
 
-Status: the author, friends and teammates have tried it informally and said it is useful. **The rounds below are not recorded yet.** Nothing is filled in until it has been done and measured.
+What we have measured, what we plan to measure, and how we could be wrong. Every row marked "Not run yet" will be filled only with what we actually record. Records go in [records/](records/).
 
-## Round 1: two or more bidders, one lot (Milestone 3)
+## Claims
 
-Setup: the host opens a lot on a laptop for a real box of dates, with the real weight and the seller named honestly (if the host bought the box in a shop, say so). Each tester uses their own phone.
+| # | Claim | How we test it | We are wrong if | Result |
+| --- | --- | --- | --- | --- |
+| C1 | Phones on different networks always agree on the winner and the price | Real-money round, bidders on at least two mobile carriers, screens photographed after the close | Any two screens show a different winner or price after the close | Not run yet. Planned for 17-19 Dec |
+| C2 | A first-time bidder gets from scanning the code to a placed bid in under 60 seconds, with no help | Stopwatch per bidder, from the scan to the bid showing on the hall screen | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
+| C3 | With five or more bidders, a real box sells above its receipt price | One bought box, receipt kept, floor set below the receipt so the room decides | The final price is at or below the receipt price, or the box does not sell | Not run yet. Planned for 17-19 Dec |
+| C4 | A real Al Dhafra seller will put one box up | Ask 2 or 3 sellers in person or by phone, log every answer | No seller we ask says yes | Not run yet. Planned for 17-19 Dec |
+| R1 | The relay carries a room of 200 phones without losing a bid | Load test: 200 simulated bidders against our own relay | Any bid accepted by the relay is missing from a screen, or median bid-to-screen time is over 1 s | Not run yet. Planned before 26 Dec |
+| D1 | Every official auction day averages above Dh21/kg, a supermarket retail listing | `node data/summarise.js` over [data/auction_days.csv](data/auction_days.csv) | Any usable day is under Dh21/kg | **Failed.** Al Ain, 3 Jan 2025: Dh15.4/kg. Al Dhafra, 17 Oct 2025: about Dh19.8/kg (sales given as "more than Dh72,000"). Both are opening days |
 
-1. Tester scans the code with no help. Record: seconds from scan to "You are in".
-2. Host starts the clock. Each tester bids at least once. Record: did every bid show on the host screen and on the other phone, yes or no.
-3. Let it close. Record: do all screens show the same winner and price, yes or no.
-4. Ask each tester:
-   - Did you understand what you were bidding on and what would happen if you won?
-   - What was the most you would really have paid for this box? Why?
-   - Would you bid like this at a festival stall? What would stop you?
-   - What confused you?
-5. Save the record from the host screen and commit the file to `records/`.
+C3 used to read "sells above its weight times Dh6". A 3 kg box clears that at Dh18, so it could hardly fail. The receipt price is a real bar.
 
-| Date | Tester (first name, with consent) | Phone | Scan to in (s) | Bids synced | Same result on all screens | Most they would really pay | What confused them |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+D1 failing is why the opening bid is the seller's own floor and not a suggested price. Auctions do not always beat retail, so the seller decides the least they will take.
 
-## Claims we can be proven wrong on
+## Pass rules (draft, to be fixed before testing)
 
-- **C1.** Two phones on different networks always agree on the winner and the price. Wrong if any pair of screens disagrees after the close.
-- **C2.** A first-time bidder can go from scan to a placed bid in under 60 seconds without help. Wrong if the median is over 60.
-- **C3.** With five or more bidders, one real box sells above its weight times Dh6. Wrong if it does not. This says nothing yet about farm income: it needs a real Al Dhafra seller.
-- **C4.** A real Al Dhafra seller will put one box up. Wrong until one does. Not attempted yet.
+These are drafts for Evan to approve. Once approved they are committed and tagged before the round, and not changed after.
+
+1. **The round counts** only if at least 5 people bid from their own phones, on at least 2 mobile carriers, and every bidder agreed beforehand to pay if they win (or to a named charity receiving the money, said before the start).
+2. **C1 passes** if every screen photographed after the close shows the same winner and the same price. One mismatch fails it.
+3. **C2 passes** if the median scan-to-bid time over all first-time bidders is 60 s or less. Bidders who had used Going Once before are recorded but left out of the median.
+4. **C3 passes** if the final price is strictly above the receipt price. The receipt is photographed before the round. The floor is set at half the receipt price, rounded down to a whole dirham, so the room and not the floor decides. A box that does not sell fails C3.
+5. **C4 passes** if at least one seller says yes to putting one box up, without being paid to. Every answer is logged, including "no" and "no, because".
+6. **R1 passes** if 200 simulated bidders placing 2,000 bids in total lose none, and the median time from a bid's POST to its appearance on a listening screen is under 1 s.
+7. Anything that goes wrong during a round is written down in the round log, even if it makes a claim fail.
+
+## The real-money round (planned for 17-19 Dec)
+
+**Setup**
+
+- Buy one real box of Emirati dates. Photograph the receipt and the box with its label. Note the variety, the weight and where it was bought. If it was bought in a shop, the lot says so honestly in "Who is selling it".
+- Open the lot on a laptop or phone as the hall screen. Floor: half the receipt price (pass rule 4). Clock: 2 minutes.
+- Five or more bidders, each on their own phone, on at least two carriers (Etisalat by e&, du or Virgin). Note each phone's carrier. Wi-Fi off.
+- Before the start, read out: what is being sold, that the winner pays the stated price in cash and takes the box (or that the money goes to a named charity), that first names and bids pass through a public relay, and that photos are taken only with consent.
+- One person holds a stopwatch and times each first-time bidder from the scan to their first bid showing on the hall screen.
+
+**During**
+
+- Do not help bidders unless they ask. Note every question they ask.
+- If a bid does not go through, note the time and what the phone said.
+
+**After**
+
+- Photograph every screen showing the result.
+- Save the record from the hall screen ("Save the record") and commit it to `records/`.
+- The winner pays and takes the box. Photograph the handover only with consent.
+- Ask each bidder: Did you understand what you were bidding on? What is the most you would really have paid? Would you bid like this at a festival stall? What would stop you? What confused you?
+- Film 60 to 90 seconds of the round if everyone agrees.
+
+**Round log**
+
+| Date | Bidders | Carriers | Receipt (Dh) | Floor (Dh) | Final price (Dh) | Above receipt? | All screens agree? | Median scan to bid (s) | Record file |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Not run yet. Planned for 17-19 Dec | | | | | | | | | |
+
+**Bidders** (first name only, with consent)
+
+| First name | Relation to us | Carrier | Used it before? | Scan to bid (s) | Bid synced on all screens | Most they would really pay (Dh) | What confused them | What we changed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Not run yet. Planned for 17-19 Dec | | | | | | | | |
+
+## Seller answers (planned for 17-19 Dec)
+
+Ask 2 or 3 date, honey or craft sellers, ideally at the Liwa Village souk during the festival, otherwise by phone or WhatsApp to a public business number. Questions:
+
+1. Would you put one box up like this, at your stall, with your own floor price?
+2. What would stop you?
+3. Would you put a lot up in front of the hall on 26 Dec?
+
+Record the answer word for word where possible. First name or business name only, with consent. A "no, because..." is as useful as a yes.
+
+| Date | Seller (first name or business, with consent) | Sells | How we asked | Answer | Their reason, in their words | What we changed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Not run yet. Planned for 17-19 Dec | | | | | | |
+
+## Load test (planned before 26 Dec)
+
+Run our own ntfy server, point a copy of `js/relay.js` at it, and drive 200 simulated bidders from a script. Record bids sent, bids seen on a listening screen, and bid-to-screen times. Then repeat against ntfy.sh with 35 subscribers from one IP to see whether the 30-subscription default applies there.
+
+| Date | Relay | Simulated bidders | Bids sent | Bids lost | Median bid to screen (ms) | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Not run yet. Planned before 26 Dec | | | | | | |
+
+## Official auction days
+
+[data/auction_days.csv](data/auction_days.csv) and [data/README.md](data/README.md). Run `node data/summarise.js`. What it shows:
+
+- 25 day rows, 24 usable (one 2024 figure of Dh3.9/kg looks like a typo and is left out). 13 usable days have firm dates; the rest say "yesterday" or are inferred from the publication date.
+- A day's average ranges from Dh15 to Dh274 a kilo, median Dh55. A day's average box ranges from Dh51 to Dh909, median Dh174.
+- The day's top box sold for 3.3 to 30 times that day's average box, median 7.7 (23 days with a top-box figure).
+- The opening day was the cheapest reported day in 3 of the 4 editions where it could be checked. We do not know why: fewer bidders and weaker boxes on day 1 would both produce it.
+- Festival totals: Oct 2024, Dh46/kg and Dh148/box; Oct 2026, Dh65/kg and Dh214/box; Jan 2025 (Al Ain), Dh83/kg and Dh275/box. Boxes average 3.2 to 3.3 kg.
+
+What it does not show: who bid, how many bidders there were, or what a box at a stall would fetch.
+
+## Earlier informal tries
+
+The author, friends and teammates have tried the app informally. Nothing from those tries was measured, so none of it is counted here.

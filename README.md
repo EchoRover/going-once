@@ -1,107 +1,132 @@
 # Going Once
 
-One box of Liwa dates, and everyone at the festival can bid on it from their phone.
+A live auction for one box of Liwa dates: the seller sets a floor, the people at the stall bid from their own phones, and the clock is the auctioneer.
 
-**Try it here: https://echorover.github.io/going-once/**
+Tatweer Hackathon Edition 2, Track 2 (Community: from visitors to opportunity), Al Dhafra, UAE.
 
-Tatweer Hackathon Edition 2, Track 2 (Community), Al Dhafra, UAE
+**[Try it](https://echorover.github.io/going-once/)** · **[Evidence and sources](https://echorover.github.io/going-once/evidence.html)** · **[Claims and test plan](EVIDENCE.md)** · **[Auction data](data/)**
 
-![The opening screen: a box of dates, the name Going Once, and a field to type your first name and bid](docs/opening.jpg)
+<img src="docs/phone.jpg" alt="A bidder's phone during a test lot: current bid Dh120, Bidder B leads, 1:06 left, Dh80 above the seller's floor, and buttons to bid Dh130, Dh140 or Dh170" width="300">
 
-## Why we built this
+> **Real vs simulated.** Real: opening a lot, the code, live bids between phones, the close, the record. Simulated: the two rival bidders in the front-page practice room (labelled on screen) and the test lot in these screenshots (Bidders A to E, one laptop). No real box has been sold yet.
 
-We kept coming back to two numbers.
+## Results at a glance
 
-A Liwa farm owner told The National in 2017 that the factory paid him Dh6 a kilo for his surplus dates. At the Al Dhafra Dates Festival auction in October 2025, 5,076 kg sold for Dh361,660. That is about Dh71 a kilo, and one box went for Dh2,500.
+| What | Status |
+| --- | --- |
+| Bidding rules (floor, step, no self-outbid, late-bid extension, close) | Measured: `node test_auction.js` passes |
+| Official auction prices, 24 usable days from 5 festival editions | Collected from published reports, with a source on every row: [data/](data/) |
+| One check on that data failed | Not every auction day beats supermarket retail. Two opening days averaged Dh15 and Dh20 a kilo, under a Dh21 retail listing |
+| Real-money round: 5+ bidders on their own phones, one real box | Not run yet. Planned for 17-19 Dec |
+| A real Al Dhafra seller asked whether they would put a box up | Not run yet. Planned for 17-19 Dec |
+| Relay under load (many phones on one network) | Not run yet. Planned before 26 Dec |
 
-These figures describe different products and years, so they do not establish what an auction would earn a given seller. In 2017 the bidders were mostly other farmers, and the organiser said back then that farmers needed another market. We want to test whether visitors at a stall would bid on a box.
+## The problem
 
-Track 2 asks how more of what a visit is worth can stay in Al Dhafra. Our answer is a small one: let the person standing at a stall bid on the box in front of them, against everyone else who is standing there.
+Liwa's date auctions and Liwa's biggest crowd happen in different months.
 
-These are not the same dates. The auction boxes are picked and packed, the Dh6 was for surplus, and the two prices are eight years apart. Neither figure predicts the value of a particular box today.
+- **October:** the Al Dhafra Dates Festival in Zayed City runs a daily date auction. In 2026 it sold 37,230 kg in 11,308 boxes for Dh2,422,030 over ten days: **Dh65 a kilo, Dh214 for the average 3.3 kg box** ([Al Ittihad, 26 Oct 2026](https://www.aletihad.ae/news/%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D8%B1%D8%A7%D8%AA/4701364/%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86-%D8%A7%D9%84%D8%B8%D9%81%D8%B1%D8%A9-%D9%84%D9%84%D8%AA%D9%85%D9%88%D8%B1-%D9%8A%D8%AE%D8%AA%D8%AA%D9%85-%D9%81%D8%B9%D8%A7%D9%84%D9%8A%D8%A7%D8%AA%D9%87-%D8%A8%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D8%B2%D8%A7%D9%8A%D8%AF)). In 2024 it sold 45,000 kg in 13,986 boxes for Dh2,067,150, about Dh46 a kilo, with 71,000 visitors ([Abu Dhabi Media Office, 27 Oct 2024](https://www.mediaoffice.abudhabi/ar/arts-culture/3rd-liwa-date-festival-and-auction-concludes-in-al-dhafra-region/)).
+- **January:** Al Ain (2025: 12,100 kg for Dh1,007,000, 40,000 visitors in six days) and Al Wathba run daily date auctions.
+- **July:** the Liwa Dates Festival judges rutab; its 2026 announcement lists no auction.
+- **December:** Liwa International Festival had more than **700,000 visitors in 23 days** in 2025-26 ([WAM, 24 Feb 2026](https://www.wam.ae/en/article/bywhjcw-liwa-international-festival-2026-welcomes-over)). We found no report of a date auction at it (an absence in what we searched, not proof).
 
-| What we say | Where it comes from | How far it goes |
+The only Liwa farm-gate price we found is one farmer's 2017 account: the factory paid **Dh6 a kilo** for his surplus ([The National](https://www.thenationalnews.com/uae/heritage/uae-farmers-present-their-wares-at-the-liwa-date-auction-1.665157)). We have no current figure.
+
+The official auctions also need what a family stall does not have: an auction platform, a committee that sets base prices ([Gulf News, 25 Oct 2025](https://gulfnews.com/uae/people/al-dhafra-festival-where-culture-creativity-and-camels-take-centre-stage-1.500321122)), and in Al Ain a hired professional auctioneer ([abudhabienv, 6 Jan 2025](https://abudhabienv.ae/%d9%85%d9%86-%d9%8a%d8%b2%d9%8a%d8%af-%d9%85%d9%86-%d9%8a%d8%b2%d9%8a%d8%af-%d8%aa%d9%8f%d8%b4%d8%b9%d9%84-%d8%a3%d9%85%d8%b3%d9%8a%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d9%87%d8%b1%d8%ac%d8%a7%d9%86/)).
+
+Correction: our earlier README called Dh361,660 for 5,076 kg "one festival week". Gulf News gives no date for it; it was most likely one day ([evidence page](https://echorover.github.io/going-once/evidence.html)).
+
+## Who it is for
+
+- **The seller:** a Liwa farm family with boxes to sell at a stall or the Liwa Village souk in December. They keep the whole price and the first names of everyone who bid.
+- **The bidder:** a December visitor with a phone.
+
+What we protect: the seller's floor. A box never sells under the least the seller said they would take, which matters because auctions do not always beat retail (below).
+
+## What it does
+
+1. The seller fills in a slip: the box, its weight, **their floor** (the least they would take, which is the opening bid), and one, two or five minutes. As context only, the slip shows the October 2026 auction average for that weight, and says it is not a promise.
+2. Visitors scan the code on the hall screen and type a first name.
+3. The seller starts the clock. Every bid shows on every phone and the hall screen.
+4. The last ten seconds call "Going once", "Going twice". A bid in the last 15 seconds moves the close to 15 seconds after it.
+5. Every screen shows the same winner and price, a slip prints with every bid, and the seller saves the record. The winner pays by hand.
+
+Join screen, phone, hall and slip have an English / عربي switch. **Arabic text not yet checked by a native speaker** (written with machine help).
+
+**Try it in 2 minutes:** on the [front page](https://echorover.github.io/going-once/), type a name and bid against two simulated bidders. Then "Open one yourself" and open the code on two or three phones.
+
+![The hall screen of a test lot: opening bid Dh40, the seller's floor, a code to scan and a Start the bidding button](docs/hall-screen.jpg)
+
+### Why the clock works this way
+
+Hard-close online auctions draw far more last-second bidding than soft-close ones ([Roth and Ockenfels 2002, American Economic Review](https://www.jstor.org/stable/3083298)). On Yahoo! Auctions, where sellers could choose, a soft close raised prices by 13 to 20 percent over a hard close ([Glover and Raviv 2012, Journal of Economic Behavior and Organization](https://www.sciencedirect.com/science/article/abs/pii/S0167268111002319)). Our 15-second extension is a soft close. Both studies were online auctions, not stalls: this is the reason for the rule, not a promise of higher prices.
+
+## Testable claims
+
+Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
+
+| Claim | We are wrong if | Result |
 | --- | --- | --- |
-| Dh6 a kilo from the factory | [The National, 8 Oct 2017](https://www.thenationalnews.com/uae/heritage/uae-farmers-present-their-wares-at-the-liwa-date-auction-1.665157) | One farm owner, nine years ago |
-| Dh361,660 for 5,076 kg at auction | [Gulf News, 25 Oct 2025](https://gulfnews.com/uae/people/al-dhafra-festival-where-culture-creativity-and-camels-take-centre-stage-1.500321122) | One festival week |
-| Bidders were other farmers, and the organiser wanted another market | The National, same article | 2017. We don't know who bid in 2025 |
+| C1. Phones on different networks always agree on the winner and price | Any two screens disagree after the close | Not run yet. Planned for 17-19 Dec |
+| C2. A first-time bidder goes from scan to first bid in under 60 s, unaided | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
+| C3. With 5+ bidders, a real box sells above its receipt price | It sells at or below the receipt price, or does not sell | Not run yet. Planned for 17-19 Dec |
+| C4. A real Al Dhafra seller will put one box up | No seller we ask says yes | Not run yet. Planned for 17-19 Dec |
+| D1. Official auction days always average above Dh21/kg retail | Any usable day averages under Dh21/kg | **Failed**: two opening days (Dh15.4 and about Dh20 a kilo) |
 
-## How it works
+## Evidence
 
-![The practice room: a hall screen showing Dh23 and three phones, one outbid and one leading](docs/room.jpg)
+- **Auction data.** [data/auction_days.csv](data/auction_days.csv): 25 day rows and 3 festival totals from Al Dhafra (Oct 2024-26), Al Ain (Jan 2025) and Al Wathba (Jan 2026), each with its source and date confidence. On the 24 usable days the median was Dh55 a kilo (range Dh15 to Dh274), and the day's top box sold for 3 to 30 times that day's average box (median 7.7). That spread is our reason to price live, not a measured gain.
+- **Real people.** Nothing measured yet. The round and seller conversations are written out in [EVIDENCE.md](EVIDENCE.md) with empty tables.
 
-1. The seller, or whoever is helping at the stall, opens a lot. They type what is in the box, how heavy it is and who is selling it. The suggested opening price uses Dh6/kg as a historical example; the seller can change it.
-2. A code comes up on the screen. Visitors scan it, type a first name, and they are in. Their names show up on the seller's screen as they join.
-3. The seller starts the clock: one, two or five minutes. Bids appear on the connected screens. Under the price, a line compares it with the historical example benchmark.
-4. In the last ten seconds the clock says "Going once", then "Going twice". A late bid adds 15 seconds, so nobody wins by waiting for the last second.
-5. It closes, and every screen shows the same winner and the same price. The winner pays the seller in person. The seller keeps the full record of the lot.
+## Feasibility and deployment
 
-This is the screen the stall shows when a real lot is open. The code is live, so anyone who scans it joins that lot:
+- **Cost:** AED 0 for software: static pages, no accounts, no keys, the free public relay ntfy.sh.
+- **Kit and people:** one phone or laptop per stall for the hall screen, and one helper to open the lot and start the clock. Bidders use their own phones. No auctioneer.
+- **Money:** none taken. The winner pays by hand, so no fees or payment rules.
+- **Maintenance:** plain HTML, CSS and JavaScript, no build step.
+- **What breaks first: the relay.** ntfy's documented defaults allow 30 open subscriptions per IP, a burst of 60 requests, then one every 5 seconds ([ntfy docs](https://docs.ntfy.sh/config/#rate-limiting)); we could not confirm what ntfy.sh itself runs. If a hall Wi-Fi or a carrier puts many phones behind one public IP, the room could stall at about 30 phones and refuse bids past the burst. The phone says "That bid did not go through"; nothing is miscounted, but the auction slows. Not tested yet.
+- **Fallback:** ntfy is open source (Apache 2.0 / GPLv2). We can self-host it on a small cloud machine with higher limits and change one line in `js/relay.js`. Before 26 Dec: a load test with 200 simulated bidders.
 
-![The hall screen of a real lot with a large code to scan, the opening price and a Start the bidding button](docs/hall-screen.jpg)
+## Scalability
 
-And when the lot closes, a slip prints. You can tilt it, turn it over to see every bid in order, and save it. The same slip, blank, is the form the seller fills in to open a lot.
-
-![The printed slip showing the dates, buyer, price and example benchmark](docs/slip.jpg)
-
-## What you can try right now
-
-- **The practice room** on the front page. Type a name and bid. The big screen is the hall, the middle phone is yours, and the two phones beside it are simulated bidders who bid against you. We label them as simulated.
-- **A real lot.** Scroll to "Open one yourself", fill in the slip, and you get a screen with a code. Open that code on two or three phones and bid against each other. This part is real: the bids travel between the phones live.
-
-## Where we are
-
-Today is 15 December 2026.
-
-What works: opening a lot, joining by code, starting the clock, bidding, the close, the result on every screen, and the saved record. The bidding rules have tests (`node test_auction.js`): the minimum step, no outbidding yourself, no bids before the start or after the close, and the late-bid extension.
-
-We have used it ourselves, and friends and teammates have tried it too. They said it is useful. What we still owe is a properly measured round with a stopwatch, which is written out in [EVIDENCE.md](EVIDENCE.md), and we will fill that table in only with what we actually record.
-
-What we have not done yet:
-
-- No real Al Dhafra seller has put a box up. That is the thing we most want before the final.
-- There are no payments, on purpose. The winner pays the seller by hand, at the stall.
-- There are no seller accounts. Only the phone that opened a lot can start it, and someone determined could get around that check.
-
-One thing you should know before you type a name: live bids pass through a free public relay, ntfy.sh, under a random lot code, and stay there for about 12 hours. Anyone who has the code can read the first names and the bids. The join screen says this too.
-
-## Who gains
-
-- **The seller**, a farm or a family with boxes to sell. They get the difference between what the room bids and what bulk would have paid, and the first names of people who wanted their dates.
-- **The visitor** gets a reason to stop at the stall, and a box with a story.
-
-We don't want to oversell this. Many Liwa farm owners have other incomes, and the 2017 article says so. This is a better price and a direct line to buyers. It is not a rescue.
+- **Any product.** A lot is a title, a weight and a floor: honey, bakhoor and crafts work the same way.
+- **The whole calendar.** The October and January auctions (as an overflow or remote-bid screen), the July market, and December.
+- **Lots of many boxes (next step, not built).** At the 2023 Liwa auction 90 farmers brought 2,400 boxes, about 27 each ([Al Watan](https://alwatan.ae/posts/1211230)), so one box per round is too slow. The fix: N identical boxes, the N highest bidders each win one at their own bid. It changes the tested rules and the hall and slip, so it waits until after the real round.
+- **An organiser view** of every open lot at a souk.
+- **A reorder list.** First names on the slip become the seller's contact list after the festival, with consent.
 
 ## What already exists
 
-- **eZad**, with Al Foah, runs online date auctions for trade buyers, with warehouse collection.
-- **The Dubai Dates festival** runs a week-long auction with an auction company.
-- **The Al Dhafra and Liwa date festivals** hold daily auctions, in person.
+- **eZad**, with Al Foah, runs online date auctions for trade buyers who collect from a warehouse.
+- **The official auctions** in Zayed City, Al Ain and Al Wathba: in person, in October and January, from committee base prices, with farmers registered through the festival app.
+- **Shops and reorder pages** sell dates online at fixed prices.
 
-None of these sells one box in two minutes to a visitor standing at a stall. If the festival organisers wanted this they could build it themselves. Our case is that it costs nothing to try it at one stall first.
+None lets a family price one box live at their own stall in December. Organisers could build this themselves; it costs nothing to try at one stall first.
 
-## What would prove us wrong
+## Limits
 
-We wrote down four claims that can fail, with how to test each one, in [EVIDENCE.md](EVIDENCE.md):
+- No real seller and no real sale yet.
+- No seller accounts. Only the phone that opened a lot can start it; someone determined could forge that check.
+- First names and bids pass through a public relay under a random code for about 12 hours. The join screen says so.
+- The auction data is messy: some dates are inferred, one 2024 figure looks like a typo (excluded), and a day's average mixes grades.
+- Arabic text not yet checked by a native speaker.
 
-1. Every screen always agrees on the winner and the price.
-2. A visitor gets from scanning the code to their first bid in under 60 seconds.
-3. With five or more bidders, one real box sells above what bulk would have paid for it.
-4. A real Al Dhafra seller will put one box up.
-
-## Run it yourself
-
-Plain files. No build step and no keys.
+## Run and verify
 
 ```
 python3 -m http.server 8000     # then open http://localhost:8000
-node test_auction.js            # the bidding rules
+node test_auction.js            # bidding rules and the 2024 / 2026 festival arithmetic
+node data/summarise.js          # per-day Dh/kg and Dh/box from data/auction_days.csv
 ```
 
-Where things are: `index.html` and `evidence.html` are the two pages, `css/styles.css` is the look, and the code is in `js/`. `data.js` holds every number and its source, `auction.js` the rules, `relay.js` the live messages and the practice session, `hall.js` the hall screen, `phone.js` the bidder's phone, `slip.js` the slip, and `lot.js` and `main.js` tie them together.
+The tests check the floor, the step, no outbidding yourself, no bids outside the clock, the late-bid extension, the record, and the festival arithmetic. `js/data.js` holds every number and its source, `auction.js` the rules, `relay.js` the relay, `lang.js` the English and Arabic text.
+
+## Tools and AI used
+
+Plain HTML, CSS and JavaScript; Node for tests; Kazuhiko Arase's QR Code Generator (MIT) in `js/vendor/`. Code, copy, data collection and the Arabic were written with help from AI assistants (Claude). Every number links to its source.
 
 ## Credits
 
-Team Bueno: Evan Johan Tobias, Sumedh Nitin Jamsandekar, Paul Tiju and Tarunika. The code was written during the hackathon, except `js/vendor/qrcode.js`, which is Kazuhiko Arase's QR Code Generator (MIT). The footage and most of the photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box actually being sold. Every file, its author and its licence are listed on the [evidence page](https://echorover.github.io/going-once/evidence.html).
+Team Bueno: Evan Johan Tobias, Sumedh Nitin Jamsandekar, Paul Tiju and Tarunika. The footage and most photographs are free Pexels stock, and the closing photograph is from Wikimedia Commons (CC BY-SA 4.0). None of them shows a box being sold. Every file, author and licence is on the [evidence page](https://echorover.github.io/going-once/evidence.html).
 
 MIT licence.
