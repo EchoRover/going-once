@@ -228,6 +228,7 @@ function startRoom(id) {
   el("room").hidden = false;
   document.body.classList.add("in-room");
   const host = stored("go-host-" + id) === "1";
+  document.body.classList.toggle("is-host", host);
   let view = null;
   const session = startRelay(id, () => view && view.render());
   const link = location.origin + location.pathname + "#lot=" + id;

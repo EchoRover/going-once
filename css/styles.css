@@ -368,6 +368,7 @@ body.in-room { background: var(--paper); }
 .room-lang { position: fixed; top: 10px; right: 10px; z-index: 20; }
 .room-lang .lang-switch button { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; background: var(--paper); }
 .room-lang .lang-switch button[aria-pressed="true"] { background: var(--ink); }
+body.in-room:not(.is-host) .room-lang { position: static; display: flex; justify-content: flex-end; padding: 12px 16px 0; }
 .ph-arabic, .hall-arabic, .slip-arabic { display: none; }
 [lang="ar"] .ph-arabic, [lang="ar"] .slip-arabic { display: block; margin-top: 3cqw; font-size: max(11px, 3.2cqw); color: var(--soft); }
 .hall[lang="ar"] .hall-arabic { display: block; margin-top: 2cqmin; font-size: max(11px, 1.8cqmin); color: var(--soft); }
