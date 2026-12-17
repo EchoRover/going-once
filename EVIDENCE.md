@@ -10,7 +10,7 @@ What we have measured, what we plan to measure, and how we could be wrong. Every
 | C2 | A first-time bidder gets from scanning the code to a placed bid in under 60 seconds, with no help | Stopwatch per bidder, from the scan to the bid showing on the hall screen | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
 | C3 | With five or more bidders, a real box sells above its receipt price | One bought box, receipt kept, floor set below the receipt so the room decides | The final price is at or below the receipt price, or the box does not sell | Not run yet. Planned for 17-19 Dec |
 | C4 | A real Al Dhafra seller will put one box up | Ask 2 or 3 sellers in person or by phone, log every answer | No seller we ask says yes | Open. 10 UAE date sellers asked on WhatsApp on 16 Dec, no yes yet. Not all of them are from Al Dhafra |
-| R1 | The relay carries a room of 200 phones without losing a bid | Load test: 200 simulated bidders against our own relay | Any bid accepted by the relay is missing from a screen, or median bid-to-screen time is over 1 s | Not run yet. Planned before 26 Dec |
+| R1 | The relay carries a room of 200 phones without losing a bid | Load test: 200 simulated bidders against our own relay | Any bid accepted by the relay is missing from a screen, or median bid-to-screen time is over 1 s | **Passed on one laptop**, 17 Dec 2026. Not yet tested with real phones on Wi-Fi |
 | D1 | Every official auction day averages above Dh21/kg, a supermarket retail listing | `node data/summarise.js` over [data/auction_days.csv](data/auction_days.csv) | Any usable day is under Dh21/kg | **Failed.** Al Ain, 3 Jan 2025: Dh15.4/kg. Al Dhafra, 17 Oct 2025: about Dh19.8/kg (sales given as "more than Dh72,000"). Both are opening days |
 
 C3 used to read "sells above its weight times Dh6". A 3 kg box clears that at Dh18, so it could hardly fail. The receipt price is a real bar.
@@ -83,12 +83,12 @@ Record the answer word for word where possible. First name or business name only
 
 ## Load test (planned before 26 Dec)
 
-Run our own ntfy server, point a copy of `js/relay.js` at it, and drive 200 simulated bidders from a script. Record bids sent, bids seen on a listening screen, and bid-to-screen times. Then repeat against ntfy.sh with 35 subscribers from one IP to see whether the 30-subscription default applies there.
+`node test_relay_load.js` starts our own relay (`relay_server.js`) and drives 200 simulated bidders. It records bids sent, bids seen on every listening screen, and bid-to-screen times. Still to do: repeat against ntfy.sh with 35 subscribers from one IP to see whether the 30-subscription default applies there.
 
 | Date | Relay | Simulated bidders | Bids sent | Bids lost | Median bid to screen (ms) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 17 Dec 2026 (small check, not the R1 test) | ntfy.sh | 5, on 6 simulated screens, one laptop and one IP | 50 | 0 of the 37 accepted; 13 refused | Not measured | Bids were refused late in the second of two back-to-back runs, which fits the documented 60-request burst per IP. Bidders in a round should be on mobile data, not one shared Wi-Fi |
-| Not run yet. Planned before 26 Dec | | | | | | |
+| 17 Dec 2026 | Our own, `relay_server.js` | 200, each running the real bidding code, all on one laptop | 2,000 in about 20 s, in groups of four equal bids | 0 (0 of 400,000 deliveries missing) | 36 | 95th percentile 64 ms, slowest 143 ms; all 200 screens agreed. Pass rule 6 was still a draft when this ran. No Wi-Fi or real phones involved |
 
 ## Official auction days
 

@@ -19,7 +19,7 @@ Tatweer Hackathon Edition 2, Track 2 (Community: from visitors to opportunity), 
 | One check on that data failed | Not every auction day beats supermarket retail. Two opening days averaged Dh15 and Dh20 a kilo, under a Dh21 retail listing |
 | Real-money round: 5+ bidders on their own phones, one real box | Not run yet. Planned for 17-19 Dec |
 | Real date sellers asked whether they would put a box up | 10 UAE date sellers asked on WhatsApp, 16 Dec. No yes yet: one liked the idea and sent us to its management, nine have not answered ([log](EVIDENCE.md#seller-answers)) |
-| Relay under load (many phones on one network) | Not run yet. Planned before 26 Dec |
+| Our own relay under load | 200 simulated bidders, 2,000 bids: none lost, median 36 ms from bid to screen, every screen agreed. All on one laptop, so real phones on real Wi-Fi are still to test: `node test_relay_load.js` |
 
 ## The problem
 
@@ -85,7 +85,7 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 - **Money:** none taken. The winner pays by hand, so no fees or payment rules.
 - **Maintenance:** plain HTML, CSS and JavaScript, no build step.
 - **What breaks first: the relay.** ntfy's documented defaults allow 30 open subscriptions per IP, a burst of 60 requests, then one every 5 seconds ([ntfy docs](https://docs.ntfy.sh/config/#rate-limiting)); we could not confirm what ntfy.sh itself runs. If a hall Wi-Fi or a carrier puts many phones behind one public IP, the room could stall at about 30 phones and refuse bids past the burst. The phone says "That bid did not go through"; nothing is miscounted, but the auction slows. Not tested yet.
-- **Fallback:** ntfy is open source (Apache 2.0 / GPLv2). We can self-host it on a small cloud machine with higher limits and change one line in `js/relay.js`. Before 26 Dec: a load test with 200 simulated bidders.
+- **Fallback, built:** `node relay_server.js` runs the whole auction from one laptop: it serves the site and carries the bids, with no per-phone limit, no install and no internet. Phones join the same Wi-Fi or the laptop's hotspot and scan the code as usual. Bids live in memory, so restarting it ends the auction. Chrome on Android may ask for access to nearby devices when a phone opens a laptop's address; the bidder has to allow it, so say so before the round. With mobile data, the hosted page avoids that step.
 
 ## Scalability
 
@@ -116,6 +116,8 @@ None lets a family price one box live at their own stall in December. Organisers
 ```
 python3 -m http.server 8000     # then open http://localhost:8000
 node test_auction.js            # bidding rules and the 2024 / 2026 festival arithmetic
+node relay_server.js            # the auction from your own laptop; open the address it prints
+node test_relay_load.js         # 200 simulated bidders, 2,000 bids, about 30 seconds
 node data/summarise.js          # per-day Dh/kg and Dh/box from data/auction_days.csv
 ```
 
