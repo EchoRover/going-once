@@ -85,7 +85,7 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 - **Money:** none taken. The winner pays by hand, so no fees or payment rules.
 - **Maintenance:** plain HTML, CSS and JavaScript, no build step.
 - **What breaks first: the relay.** ntfy's documented defaults allow 30 open subscriptions per IP, a burst of 60 requests, then one every 5 seconds ([ntfy docs](https://docs.ntfy.sh/config/#rate-limiting)); we could not confirm what ntfy.sh itself runs. If a hall Wi-Fi or a carrier puts many phones behind one public IP, the room could stall at about 30 phones and refuse bids past the burst. The phone says "That bid did not go through"; nothing is miscounted, but the auction slows. Not tested yet.
-- **Fallback, built:** `node relay_server.js` runs the whole auction from one laptop: it serves the site and carries the bids, with no per-phone limit, no install and no internet. Phones join the same Wi-Fi or the laptop's hotspot and scan the code as usual. Bids live in memory, so restarting it ends the auction.
+- **Fallback, built:** `node relay_server.js` runs the whole auction from one laptop: it serves the site and carries the bids, with no per-phone limit, no install and no internet. Phones join the same Wi-Fi or the laptop's hotspot and scan the code as usual. Bids live in memory, so restarting it ends the auction. Chrome on Android may ask for access to nearby devices when a phone opens a laptop's address; the bidder has to allow it, so say so before the round. With mobile data, the hosted page avoids that step.
 
 ## Scalability
 
