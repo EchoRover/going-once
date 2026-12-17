@@ -18,7 +18,7 @@ Tatweer Hackathon Edition 2, Track 2 (Community: from visitors to opportunity), 
 | Official auction prices, 24 usable days from 5 festival editions | Collected from published reports, with a source on every row: [data/](data/) |
 | One check on that data failed | Not every auction day beats supermarket retail. Two opening days averaged Dh15 and Dh20 a kilo, under a Dh21 retail listing |
 | Real-money round: 5+ bidders on their own phones, one real box | Not run yet. Planned for 17-19 Dec |
-| A real Al Dhafra seller asked whether they would put a box up | Not run yet. Planned for 17-19 Dec |
+| Real date sellers asked whether they would put a box up | 10 UAE date sellers asked on WhatsApp, 16 Dec. No yes yet: one liked the idea and sent us to its management, nine have not answered ([log](EVIDENCE.md#seller-answers)) |
 | Relay under load (many phones on one network) | Not run yet. Planned before 26 Dec |
 
 ## The problem
@@ -70,7 +70,7 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 | C1. Phones on different networks always agree on the winner and price | Any two screens disagree after the close | Not run yet. Planned for 17-19 Dec |
 | C2. A first-time bidder goes from scan to first bid in under 60 s, unaided | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
 | C3. With 5+ bidders, a real box sells above its receipt price | It sells at or below the receipt price, or does not sell | Not run yet. Planned for 17-19 Dec |
-| C4. A real Al Dhafra seller will put one box up | No seller we ask says yes | Not run yet. Planned for 17-19 Dec |
+| C4. A real Al Dhafra seller will put one box up | No seller we ask says yes | Open. 10 asked, no yes yet |
 | D1. Official auction days always average above Dh21/kg retail | Any usable day averages under Dh21/kg | **Failed**: two opening days (Dh15.4 and about Dh20 a kilo) |
 
 ## Evidence
@@ -105,7 +105,7 @@ None lets a family price one box live at their own stall in December. Organisers
 
 ## Limits
 
-- No real seller and no real sale yet.
+- No seller has said yes and there is no real sale yet.
 - No seller accounts. Only the phone that opened a lot can start it; someone determined could forge that check.
 - First names and bids pass through a public relay under a random code for about 12 hours. The join screen says so.
 - The auction data is messy: some dates are inferred, one 2024 figure looks like a typo (excluded), and a day's average mixes grades.

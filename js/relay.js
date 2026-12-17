@@ -23,7 +23,7 @@ function startRelay(id, onChange) {
       return false;
     }
     if (!body || typeof body !== "object") return false;
-    events.push({ ...body, at: message.time, order: events.length });
+    events.push({ ...body, at: message.time, id: message.id });
     if (live) {
       const measured = message.time + 0.5 - Date.now() / 1000;
       if (Math.abs(measured - offset) > 1.5) offset = measured;
@@ -80,7 +80,7 @@ function startRelay(id, onChange) {
   listen();
   return {
     send,
-    events: () => [...events].sort((a, b) => a.at - b.at || a.order - b.order),
+    events: () => [...events].sort(compareEvents),
     now: () => Date.now() / 1000 + offset,
     reached: () => reached,
   };

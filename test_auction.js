@@ -4,8 +4,8 @@ const assert = require("assert");
 
 const context = vm.createContext({});
 const source = ["js/data.js", "js/auction.js"].map((file) => fs.readFileSync(__dirname + "/" + file, "utf8")).join("\n");
-vm.runInContext(source + "\nthis.api = { readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG };", context);
-const { readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG } = context.api;
+vm.runInContext(source + "\nthis.api = { compareEvents, readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG };", context);
+const { compareEvents, readAuction, highestBid, nextBid, phaseAt, secondsLeft, floorOf, aboveFloor, contextValue, stepFor, auctionRecord, EXTEND_SECONDS, callAt, standingOf, ladderOf, bidLog, slipOf, FESTIVAL_2026, FESTIVAL_2024, CONTEXT_DH_PER_KG } = context.api;
 
 const lot = { title: "Khalas dates", kilos: 3, seller: "Test farm", openingBid: 18, seconds: 120 };
 const open = { type: "open", lot, device: "host", at: 1000 };
@@ -114,6 +114,29 @@ slip = slipOf(readAuction([open, start]), 2000);
 assert.strictEqual(slip.phase, "unsold");
 assert.strictEqual(slip.sold, false);
 assert.strictEqual(slip.bids.length, 0);
+
+const arrivedAs = (events) => readAuction([...events].sort(compareEvents));
+const sara = { ...bid("a", "Sara", 18, 1020), id: "m2" };
+const arjun = { ...bid("b", "Arjun", 18, 1020), id: "m1" };
+assert.strictEqual(highestBid(arrivedAs([open, start, sara, arjun])).name, highestBid(arrivedAs([open, start, arjun, sara])).name, "two equal bids in one second give one winner on every phone");
+assert.strictEqual(arrivedAs([open, start, { ...bid("b", "Arjun", 23, 1020), id: "m1" }, sara]).bids.length, 2, "a higher bid in the same second does not erase the lower one");
+assert.strictEqual(phaseAt(arrivedAs([{ ...start, at: 1000, id: "a" }, { ...open, id: "b" }]), 1001), "live", "open comes before start in the same second");
+
+// 200 bidders, 2,000 bids packed into 60 seconds, heard in a different order by 50 phones.
+let seed = 7;
+const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const crowd = [open, start];
+for (let i = 0; i < 2000; i += 1) crowd.push({ ...bid("d" + Math.floor(random() * 200), "B", 18 + Math.floor(i / 8) * 5, 1011 + Math.floor((i * 60) / 2000)), id: "m" + Math.floor(random() * 1e9) });
+const results = new Set();
+for (let phone = 0; phone < 50; phone += 1) {
+  const heard = [...crowd];
+  for (let i = heard.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [heard[i], heard[j]] = [heard[j], heard[i]];
+  }
+  results.add(JSON.stringify(arrivedAs(heard)));
+}
+assert.strictEqual(results.size, 1, "every phone reads the same auction whatever order the bids arrive in");
 
 assert.strictEqual(Math.round(FESTIVAL_2026.dhPerBox), 214, "2026: Dh2,422,030 over 11,308 boxes");
 assert.strictEqual(Math.round(FESTIVAL_2026.dhPerKg), 65, "2026: Dh2,422,030 over 37,230 kg");
