@@ -9,13 +9,15 @@ What we have measured, what we plan to measure, and how we could be wrong. Every
 | C1 | Phones on different networks always agree on the winner and the price | Real-money round, bidders on at least two mobile carriers, screens photographed after the close | Any two screens show a different winner or price after the close | Not run yet. Planned for 17-19 Dec |
 | C2 | A first-time bidder gets from scanning the code to a placed bid in under 60 seconds, with no help | Stopwatch per bidder, from the scan to the bid showing on the hall screen | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
 | C3 | With five or more bidders, a real box sells above its receipt price | One bought box, receipt kept, floor set below the receipt so the room decides | The final price is at or below the receipt price, or the box does not sell | Not run yet. Planned for 17-19 Dec |
-| C4 | A real Al Dhafra seller will put one box up | Ask 2 or 3 sellers in person or by phone, log every answer | No seller we ask says yes | Not run yet. Planned for 17-19 Dec |
+| C4 | A real Al Dhafra seller will put one box up | Ask 2 or 3 sellers in person or by phone, log every answer | No seller we ask says yes | Open. 10 UAE date sellers asked on WhatsApp on 16 Dec, no yes yet. Not all of them are from Al Dhafra |
 | R1 | The relay carries a room of 200 phones without losing a bid | Load test: 200 simulated bidders against our own relay | Any bid accepted by the relay is missing from a screen, or median bid-to-screen time is over 1 s | Not run yet. Planned before 26 Dec |
 | D1 | Every official auction day averages above Dh21/kg, a supermarket retail listing | `node data/summarise.js` over [data/auction_days.csv](data/auction_days.csv) | Any usable day is under Dh21/kg | **Failed.** Al Ain, 3 Jan 2025: Dh15.4/kg. Al Dhafra, 17 Oct 2025: about Dh19.8/kg (sales given as "more than Dh72,000"). Both are opening days |
 
 C3 used to read "sells above its weight times Dh6". A 3 kg box clears that at Dh18, so it could hardly fail. The receipt price is a real bar.
 
 D1 failing is why the opening bid is the seller's own floor and not a suggested price. Auctions do not always beat retail, so the seller decides the least they will take.
+
+**Bug found and fixed before the round (17 Dec 2026).** When two people bid the same amount in the same second, each phone could show a different winner, because the relay stamps whole seconds and each phone hears its own bid first. Over ntfy.sh, five simulated bidders bidding at once left six screens disagreeing in 5 of 5 rounds. Every screen now breaks ties by the same rule (lower amount first, then the relay's message id), so the winner of an exact tie is arbitrary but the same everywhere. After the fix all six screens agreed in the 3 rounds where the relay accepted bids; it refused every bid in the other 2. `node test_auction.js` now checks 2,000 bids heard in 50 different orders. C1 itself still needs the real round.
 
 ## Pass rules (draft, to be fixed before testing)
 
@@ -64,7 +66,7 @@ These are drafts for Evan to approve. Once approved they are committed and tagge
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Not run yet. Planned for 17-19 Dec | | | | | | | | |
 
-## Seller answers (planned for 17-19 Dec)
+## Seller answers
 
 Ask 2 or 3 date, honey or craft sellers, ideally at the Liwa Village souk during the festival, otherwise by phone or WhatsApp to a public business number. Questions:
 
@@ -76,7 +78,8 @@ Record the answer word for word where possible. First name or business name only
 
 | Date | Seller (first name or business, with consent) | Sells | How we asked | Answer | Their reason, in their words | What we changed |
 | --- | --- | --- | --- | --- | --- | --- |
-| Not run yet. Planned for 17-19 Dec | | | | | | |
+| 16 Dec 2026 | A UAE date company (name withheld, consent not asked yet) | Dates | WhatsApp to its public business number, then email | Not yet. It asked us to email its management; emailed the same night | "Your app idea is nice!" It could not confirm taking part or set a box aside over chat (our translation from Arabic) | Nothing yet |
+| 16 Dec 2026 | Nine other UAE date sellers (names withheld) | Dates | WhatsApp to their public numbers | No answer by 17 Dec. One sent only an automatic message | | |
 
 ## Load test (planned before 26 Dec)
 
@@ -84,6 +87,7 @@ Run our own ntfy server, point a copy of `js/relay.js` at it, and drive 200 simu
 
 | Date | Relay | Simulated bidders | Bids sent | Bids lost | Median bid to screen (ms) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 17 Dec 2026 (small check, not the R1 test) | ntfy.sh | 5, on 6 simulated screens, one laptop and one IP | 50 | 0 of the 37 accepted; 13 refused | Not measured | Bids were refused late in the second of two back-to-back runs, which fits the documented 60-request burst per IP. Bidders in a round should be on mobile data, not one shared Wi-Fi |
 | Not run yet. Planned before 26 Dec | | | | | | |
 
 ## Official auction days
