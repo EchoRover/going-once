@@ -25,6 +25,16 @@ function cleanLot(lot) {
   return { title, seller, kilos, openingBid, seconds };
 }
 
+const EVENT_RANK = { open: 0, join: 1, start: 2, bid: 3 };
+
+// The relay stamps whole seconds, and each phone hears its own bid first. Ties must not
+// depend on arrival order, or two phones can name different winners.
+function compareEvents(a, b) {
+  const rank = (event) => EVENT_RANK[event.type] ?? 4;
+  const amount = (event) => Number(event.amount) || 0;
+  return a.at - b.at || rank(a) - rank(b) || amount(a) - amount(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
 function readAuction(events) {
   const state = { lot: null, host: "", startedAt: null, endsAt: null, bids: [], people: [] };
   for (const event of events) {
