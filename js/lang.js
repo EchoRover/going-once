@@ -103,6 +103,12 @@ let LANG = (() => {
   }
 })();
 
+// Served by relay_server.js, bids never reach ntfy.sh, so the privacy lines must not say so.
+if (globalThis.OWN_RELAY) {
+  WORDS.relayTerms = ["No money is taken here. If you win, you pay the seller in person. Your first name and bids pass through the seller's laptop, so the room can see them, and are gone when it is switched off.", "لا يُدفع أي مال هنا. إن فزت تدفع للبائع يداً بيد. يمر اسمك الأول ومزايداتك عبر حاسوب البائع ليراها الحاضرون، وتُحذف عند إيقافه."];
+  WORDS.slipTerms = ["No money is taken on this page. The winner pays the seller in person. First names and bids pass through the seller's laptop, so the room can see them live, and are gone when it is switched off.", "لا يُدفع أي مال في هذه الصفحة. يدفع الفائز للبائع يداً بيد. تمر الأسماء الأولى والمزايدات عبر حاسوب البائع ليراها الحاضرون مباشرة، وتُحذف عند إيقافه."];
+}
+
 function t(key, vars) {
   const pair = WORDS[key];
   let text = pair ? pair[LANG === "ar" ? 1 : 0] : key;

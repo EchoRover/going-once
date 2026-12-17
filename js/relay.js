@@ -1,4 +1,5 @@
-const RELAY = "https://ntfy.sh/goingonce-";
+// relay_server.js sets OWN_RELAY when it serves the page; anywhere else the free public relay is used.
+const RELAY = globalThis.OWN_RELAY || "https://ntfy.sh/goingonce-";
 
 function newId(length) {
   const letters = "abcdefghijkmnpqrstuvwxyz23456789";
