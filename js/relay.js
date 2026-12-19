@@ -1,5 +1,36 @@
-// relay_server.js sets OWN_RELAY when it serves the page; anywhere else the free public relay is used.
-const RELAY = globalThis.OWN_RELAY || "https://ntfy.sh/goingonce-";
+// Public ntfy servers from https://docs.ntfy.sh/integrations/#alternative-ntfy-servers that keep messages for 12 hours.
+// ntfy.sh itself stopped accepting messages from other websites in December 2026.
+// The order is part of every lot link, so add new servers at the end.
+const PUBLIC_RELAYS = ["ntfy.hostux.net", "ntfy.mzte.de", "ntfy.envs.net", "ntfy.tedomum.fr"];
+
+// A lot id ends in ".2" when the lot lives on server 2. relay_server.js sets OWN_RELAY, and then there is only one.
+function relayUrl(id) {
+  if (globalThis.OWN_RELAY) return globalThis.OWN_RELAY + id;
+  const [code, server] = id.split(".");
+  return "https://" + (PUBLIC_RELAYS[Number(server) || 0] || PUBLIC_RELAYS[0]) + "/goingonce-" + code;
+}
+
+function post(url, event) {
+  const signal = globalThis.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined;
+  return fetch(url, { method: "POST", body: JSON.stringify(event), signal });
+}
+
+// Opens the lot on the first server that takes the message and can hand it back to a late phone.
+async function openOnRelay(event) {
+  const code = newId(10);
+  const ids = globalThis.OWN_RELAY ? [code] : PUBLIC_RELAYS.map((_, server) => code + "." + server);
+  for (const id of ids) {
+    try {
+      const sent = await post(relayUrl(id), event);
+      if (!sent.ok) continue;
+      const kept = await fetch(relayUrl(id) + "/json?poll=1&since=12h");
+      if (kept.ok && (await kept.text()).includes((await sent.json()).id)) return id;
+    } catch (error) {
+      continue;
+    }
+  }
+  return "";
+}
 
 function newId(length) {
   const letters = "abcdefghijkmnpqrstuvwxyz23456789";
@@ -9,6 +40,7 @@ function newId(length) {
 }
 
 function startRelay(id, onChange) {
+  const url = relayUrl(id);
   const seen = new Set();
   const events = [];
   let offset = 0;
@@ -34,7 +66,7 @@ function startRelay(id, onChange) {
 
   async function catchUp() {
     try {
-      const reply = await fetch(RELAY + id + "/json?poll=1&since=12h");
+      const reply = await fetch(url + "/json?poll=1&since=12h");
       const lines = (await reply.text()).trim().split("\n").filter(Boolean);
       lines.forEach((line) => {
         try {
@@ -52,8 +84,12 @@ function startRelay(id, onChange) {
 
   function listen() {
     try {
-      const source = new EventSource(RELAY + id + "/sse");
+      const source = new EventSource(url + "/sse");
       source.addEventListener("open", catchUp);
+      // Browsers retry a dropped line by themselves, but give up for good when the server answers with an error.
+      source.addEventListener("error", () => {
+        if (source.readyState === 2) setTimeout(listen, 3000);
+      });
       source.addEventListener("message", (event) => {
         try {
           if (add(JSON.parse(event.data), true)) onChange();
@@ -68,7 +104,7 @@ function startRelay(id, onChange) {
 
   async function send(event) {
     try {
-      const reply = await fetch(RELAY + id, { method: "POST", body: JSON.stringify(event) });
+      const reply = await post(url, event);
       if (!reply.ok) return false;
       add(await reply.json(), true);
       onChange();

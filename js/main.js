@@ -20,7 +20,7 @@ const DEVICE = stored("go-device") || newId(12);
 store("go-device", DEVICE);
 
 function lotIdFromHash() {
-  const match = /^#lot=([a-z0-9]{6,20})$/.exec(location.hash);
+  const match = /^#lot=([a-z0-9]{6,20}(?:\.\d)?)$/.exec(location.hash);
   return match ? match[1] : "";
 }
 
@@ -155,10 +155,8 @@ function startLanding() {
   mountLangSwitch(el("stage-lang"));
   mountSlipForm(el("slip-form"), {
     onOpen: async (lot) => {
-      const id = newId(10);
-      const relay = startRelay(id, () => {});
-      const sent = await relay.send({ type: "open", lot, device: DEVICE });
-      if (!sent) return false;
+      const id = await openOnRelay({ type: "open", lot, device: DEVICE });
+      if (!id) return false;
       store("go-host-" + id, "1");
       location.hash = "lot=" + id;
       return true;

@@ -39,7 +39,7 @@ const WORDS = {
   bidsNewest: ["Bids, newest first", "المزايدات، الأحدث أولاً"],
   firstName: ["Your first name", "اسمك الأول"],
   joinBidding: ["Join the bidding", "انضم إلى المزايدة"],
-  relayTerms: ["No money is taken here. If you win, you pay the seller in person. Your first name and bids pass through a public relay, ntfy.sh, so the room can see them, and stay there about 12 hours.", "لا يُدفع أي مال هنا. إن فزت تدفع للبائع يداً بيد. يمر اسمك الأول ومزايداتك عبر خادم عام، ntfy.sh، ليراها الحاضرون، وتبقى هناك نحو 12 ساعة."],
+  relayTerms: ["No money is taken here. If you win, you pay the seller in person. Your first name and bids pass through a public relay so the room can see them, and stay there about 12 hours.", "لا يُدفع أي مال هنا. إن فزت تدفع للبائع يداً بيد. يمر اسمك الأول ومزايداتك عبر خادم عام ليراها الحاضرون، وتبقى هناك نحو 12 ساعة."],
   bidAmount: ["Bid {amount}", "زايد {amount}"],
   youAreIn: ["You are in as {name}.", "انضممت باسم {name}."],
   typeName: ["Type a first name to join.", "اكتب اسمك الأول لتنضم."],
@@ -85,7 +85,7 @@ const WORDS = {
   min5: ["5 minutes", "5 دقائق"],
   floorHelp: ["The opening bid is your floor: the least you would take for this box. Nobody can bid under it.", "سعر الافتتاح هو أقل سعر تقبله لهذا الصندوق. لا أحد يستطيع المزايدة بأقل منه."],
   contextLine: ["For context only: at the October 2026 Al Dhafra auction, dates averaged Dh{perKg} a kilo, about {amount} for {kilos} kg. That is not a promise for this box.", "للاستئناس فقط: في مزاد الظفرة للتمور في أكتوبر 2026 بلغ متوسط الكيلو {perKg} درهماً، أي نحو {amount} مقابل {kilos} كغ. وهذا ليس وعداً بسعر هذا الصندوق."],
-  slipTerms: ["No money is taken on this page. The winner pays the seller in person. First names and bids pass through a public relay, ntfy.sh, so the room can see them live, and stay there about 12 hours.", "لا يُدفع أي مال في هذه الصفحة. يدفع الفائز للبائع يداً بيد. تمر الأسماء الأولى والمزايدات عبر خادم عام، ntfy.sh، ليراها الحاضرون مباشرة، وتبقى هناك نحو 12 ساعة."],
+  slipTerms: ["No money is taken on this page. The winner pays the seller in person. First names and bids pass through a public relay so the room can see them live, and stay there about 12 hours.", "لا يُدفع أي مال في هذه الصفحة. يدفع الفائز للبائع يداً بيد. تمر الأسماء الأولى والمزايدات عبر خادم عام ليراها الحاضرون مباشرة، وتبقى هناك نحو 12 ساعة."],
   openLot: ["Open the lot", "افتح المزاد"],
   formError: ["Fill in what is in the box, its weight, a whole-dirham floor and who is selling it.", "املأ ما في الصندوق ووزنه وأقل سعر بالدرهم الصحيح واسم البائع."],
   relayDown: ["The relay could not be reached. Check the connection and try again.", "تعذّر الوصول إلى الخادم. تحقّق من الاتصال وحاول مرة أخرى."],
@@ -103,7 +103,7 @@ let LANG = (() => {
   }
 })();
 
-// Served by relay_server.js, bids never reach ntfy.sh, so the privacy lines must not say so.
+// Served by relay_server.js, bids never reach a public relay, so the privacy lines must not say so.
 if (globalThis.OWN_RELAY) {
   WORDS.relayTerms = ["No money is taken here. If you win, you pay the seller in person. Your first name and bids pass through the seller's laptop, so the room can see them, and are gone when it is switched off.", "لا يُدفع أي مال هنا. إن فزت تدفع للبائع يداً بيد. يمر اسمك الأول ومزايداتك عبر حاسوب البائع ليراها الحاضرون، وتُحذف عند إيقافه."];
   WORDS.slipTerms = ["No money is taken on this page. The winner pays the seller in person. First names and bids pass through the seller's laptop, so the room can see them live, and are gone when it is switched off.", "لا يُدفع أي مال في هذه الصفحة. يدفع الفائز للبائع يداً بيد. تمر الأسماء الأولى والمزايدات عبر حاسوب البائع ليراها الحاضرون مباشرة، وتُحذف عند إيقافه."];
