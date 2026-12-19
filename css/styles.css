@@ -285,7 +285,7 @@ button, input { font: inherit; color: inherit; }
 .slip-bids { list-style: none; padding: 0; margin: 3cqw 0 0; flex: 1; min-height: 0; overflow: hidden auto; }
 .slip-bids li { display: grid; grid-template-columns: 13cqw 1fr auto; gap: 2cqw; padding: 1.5cqw 0; border-bottom: 1px dotted #bfae8a; font-size: 4cqw; font-variant-numeric: tabular-nums; }
 .slip-bids li span:first-child { color: var(--soft); }
-.slip-bids li:last-child b, .slip-bids li:last-child span:last-child { color: var(--terra); }
+.slip-bids li:first-child b, .slip-bids li:first-child span:last-child { color: var(--terra); }
 .slip-bids li.none { display: block; color: var(--soft); }
 .slip-actions { min-height: 46px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
 .slip-actions .pill { min-height: 46px; padding: 12px 22px; }

@@ -66,7 +66,7 @@ const WORDS = {
   peopleWhoBid: ["People who bid", "عدد المزايدين"],
   soldToRow: ["Sold to", "بيع إلى"],
   soldFor: ["Sold for", "بسعر"],
-  everyBid: ["Every bid, in order", "كل المزايدات بالترتيب"],
+  everyBid: ["Every bid, newest first", "كل المزايدات، الأحدث أولاً"],
   nobodyBid: ["Nobody bid.", "لم يزايد أحد."],
   turnOver: ["Turn it over", "اقلب الورقة"],
   turnBack: ["Turn it back", "أعدها"],

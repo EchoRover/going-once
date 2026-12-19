@@ -8,6 +8,17 @@ A live auction for one box of Liwa dates. The seller sets the lowest price, visi
 - **Try it alone, 1 minute:** open <https://echorover.github.io/going-once/>, type a name and press Bid. Two simulated bidders answer.
 - **Try it for real, 2 minutes:** on the same page scroll to "Open one yourself", enter a floor price and a seller name, and open the lot. Scan the code with one or two phones, then press "Start the bidding".
 
+## Real people used it
+
+![The hall screen after the test round: sold to Gogo for Dh80, with three people bidding](docs/live-round.jpg)
+
+On 19 December three friends of a teammate, none of them on the team, bid against each other on their own phones: 10 bids in two minutes, from Dh20 to Dh80. It was a test lot with no money. The full record is in [records/y64qx8wryv.md](records/y64qx8wryv.md).
+
+| What we saw | What we changed that evening |
+| --- | --- |
+| Ten bids did not fit on the slip, so the winning one was hidden | The slip lists the newest bid first |
+| One bidder never scrolled down to the slip | The phone scrolls to the slip after the close |
+
 ## What is real and what is simulated
 
 | Part | Status |
@@ -74,6 +85,6 @@ node relay_server.js       # run an auction from your own laptop
 
 ## What we have not proved
 
-- No measured round with real bidders, and no real sale.
+- No real sale. The outside test round had three bidders and no money, and we have screenshots from one of the three phones.
 - Ten UAE date sellers were asked on WhatsApp on 16 Dec. None has said yes, so we claim no partnership.
 - The laptop relay has not been tried with a room of real phones on Wi-Fi.

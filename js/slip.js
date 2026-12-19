@@ -115,7 +115,8 @@ function mountSlip(root, options) {
       item.textContent = t("nobodyBid");
       list.appendChild(item);
     }
-    data.bids.forEach((bid) => {
+    // Newest first, so the winning bid is never hidden below the edge of the slip.
+    [...data.bids].reverse().forEach((bid) => {
       const item = document.createElement("li");
       const when = document.createElement("span");
       when.textContent = "+" + slipDuration(bid.after);

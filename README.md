@@ -20,6 +20,7 @@ Milestone 3 was due on 15 December. Since then:
 - **Tie bug fixed:** same-second bids could show different winners on different phones.
 - **Laptop relay:** the whole auction can run from one laptop with no internet, load-tested with 200 simulated bidders.
 - **Public relay replaced:** ntfy.sh stopped accepting messages from other websites on 16 December, which stopped new lots on the live page. A lot now opens on the first of four public servers that works.
+- **First outside test round:** three friends, 10 bids, and two fixes from what we saw.
 - **Demo video** and [JUDGES.md](JUDGES.md).
 
 ## Results at a glance
@@ -29,6 +30,7 @@ Milestone 3 was due on 15 December. Since then:
 | Bidding rules (floor, step, no self-outbid, late-bid extension, close) | Measured: `node test_auction.js` passes |
 | Official auction prices, 24 usable days from 5 festival editions | Collected from published reports, with a source on every row: [data/](data/) |
 | One check on that data failed | Not every auction day beats supermarket retail. Two opening days averaged Dh15 and Dh20 a kilo, under a Dh21 retail listing |
+| Test round with people outside the team | Three friends on their own phones, 19 Dec: 10 bids in two minutes, Dh20 to Dh80, same winner reported on all three phones. No money ([record](records/y64qx8wryv.md)) |
 | Real-money round: 5+ bidders on their own phones, one real box | Not run by 19 Dec |
 | Real date sellers asked whether they would put a box up | 10 UAE date sellers asked on WhatsApp, 16 Dec. No yes yet: one liked the idea and sent us to its management, nine have not answered ([log](EVIDENCE.md#seller-answers)) |
 | Our own relay under load | 200 simulated bidders, 2,000 bids: none lost, median 36 ms from bid to screen, every screen agreed. All on one laptop, so real phones on real Wi-Fi are still to test: `node test_relay_load.js` |
@@ -88,7 +90,7 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 ## Evidence
 
 - **Auction data.** [data/auction_days.csv](data/auction_days.csv): 25 day rows and 3 festival totals from Al Dhafra (Oct 2024-26), Al Ain (Jan 2025) and Al Wathba (Jan 2026), each with its source and date confidence. On the 24 usable days the median was Dh55 a kilo (range Dh15 to Dh274), and the day's top box sold for 3 to 30 times that day's average box (median 7.7). That spread is our reason to price live, not a measured gain.
-- **Real people.** Nothing measured yet. The round and seller conversations are written out in [EVIDENCE.md](EVIDENCE.md) with empty tables.
+- **Real people.** Three outside bidders ran a test round on 19 Dec ([record](records/y64qx8wryv.md)). It showed us two problems, both fixed that evening: the slip hid the winning bid, and one bidder missed the slip. The real-money round and seller conversations are written out in [EVIDENCE.md](EVIDENCE.md) with empty tables.
 
 ## Feasibility and deployment
 

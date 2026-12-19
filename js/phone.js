@@ -53,6 +53,7 @@ function mountPhone(root, session, options) {
   let sending = false;
   let wantsToJoin = false;
   let note = "";
+  let wasLive = false;
 
   if (options.slip) {
     slip = mountSlip(find(".ph-slip"), { code: options.code, practice: false, hidden: true, save: false });
@@ -198,6 +199,15 @@ function mountPhone(root, session, options) {
       const closed = phase === "sold" || phase === "unsold";
       find(".ph-slip").hidden = !closed;
       slip.update(slipOf(state, v.now));
+      // In the first real round a bidder missed the slip below the result, so the phone shows it once it has printed.
+      if (closed && wasLive) {
+        const from = window.scrollY;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(() => {
+          if (Math.abs(window.scrollY - from) < 80) find(".ph-slip").scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "end" });
+        }, 4500);
+      }
+      wasLive = phase === "live";
     }
   }
 

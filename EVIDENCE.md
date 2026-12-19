@@ -23,6 +23,14 @@ D1 failing is why the opening bid is the seller's own floor and not a suggested 
 
 **One phone, one laptop, 19 Dec 2026.** After the fix, a Galaxy S24 FE and a test bidder on a laptop ran a demo lot over a public server: 4 bids, and the phone, the laptop bidder and the hall screen all showed the same winner at Dh55. Both bidders were us, so this is a check of the software and not a user test. [Video](https://echorover.github.io/going-once/docs/demo.mp4).
 
+**Three outside bidders, 19 Dec 2026.** Three friends of a teammate bid against each other on their own phones over Wi-Fi: 10 bids in two minutes, from the Dh20 floor to Dh80 ([record](records/y64qx8wryv.md)). A teammate there reports that all three phones showed the same winner and price, and screenshots from one phone match our record bid for bid. It was a test lot with no money, so it does not count as the round below.
+
+- **What they said:** nothing was annoying or confusing.
+- **What we saw:** one bidder never scrolled down to the slip. The slip also hid the winning bid, because ten bids did not fit.
+- **What we changed the same evening:** the phone now scrolls to the slip after the close, and the slip lists the newest bid first.
+
+Earlier that evening five friends of a teammate also opened a lot and bid among themselves. We kept no record of it.
+
 ## Pass rules (draft, to be fixed before testing)
 
 These are drafts for Evan to approve. Once approved they are committed and tagged before the round, and not changed after.

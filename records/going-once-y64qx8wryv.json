@@ -1,0 +1,75 @@
+{
+  "lot": {
+    "title": "Khalas dates",
+    "seller": "Test round, nothing for sale",
+    "kilos": 3,
+    "openingBid": 20,
+    "seconds": 120
+  },
+  "phase": "sold",
+  "startedAt": "2026-12-19T18:07:32.000Z",
+  "endedAt": "2026-12-19T18:09:32.000Z",
+  "sellersFloor": 20,
+  "finalBid": 80,
+  "winner": "Gogo",
+  "aboveFloor": 60,
+  "context": {
+    "note": "Festival auction average for this weight, October 2026. Context only, not a quote.",
+    "dhPerKg": 65,
+    "forThisWeight": 195
+  },
+  "biddersWhoBid": 3,
+  "peopleInTheRoom": 3,
+  "bids": [
+    {
+      "name": "Gogo",
+      "amount": 20,
+      "at": "2026-12-19T18:07:37.000Z"
+    },
+    {
+      "name": "Hans",
+      "amount": 30,
+      "at": "2026-12-19T18:07:41.000Z"
+    },
+    {
+      "name": "Gogo",
+      "amount": 40,
+      "at": "2026-12-19T18:07:44.000Z"
+    },
+    {
+      "name": "AnonDates",
+      "amount": 45,
+      "at": "2026-12-19T18:07:57.000Z"
+    },
+    {
+      "name": "Hans",
+      "amount": 50,
+      "at": "2026-12-19T18:08:01.000Z"
+    },
+    {
+      "name": "Gogo",
+      "amount": 60,
+      "at": "2026-12-19T18:08:11.000Z"
+    },
+    {
+      "name": "AnonDates",
+      "amount": 65,
+      "at": "2026-12-19T18:08:29.000Z"
+    },
+    {
+      "name": "Gogo",
+      "amount": 70,
+      "at": "2026-12-19T18:08:44.000Z"
+    },
+    {
+      "name": "Hans",
+      "amount": 75,
+      "at": "2026-12-19T18:08:56.000Z"
+    },
+    {
+      "name": "Gogo",
+      "amount": 80,
+      "at": "2026-12-19T18:09:12.000Z"
+    }
+  ]
+}
