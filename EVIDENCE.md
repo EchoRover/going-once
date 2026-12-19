@@ -6,9 +6,9 @@ What we have measured, what we plan to measure, and how we could be wrong. Every
 
 | # | Claim | How we test it | We are wrong if | Result |
 | --- | --- | --- | --- | --- |
-| C1 | Phones on different networks always agree on the winner and the price | Real-money round, bidders on at least two mobile carriers, screens photographed after the close | Any two screens show a different winner or price after the close | Not run yet. Planned for 17-19 Dec |
-| C2 | A first-time bidder gets from scanning the code to a placed bid in under 60 seconds, with no help | Stopwatch per bidder, from the scan to the bid showing on the hall screen | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
-| C3 | With five or more bidders, a real box sells above its receipt price | One bought box, receipt kept, floor set below the receipt so the room decides | The final price is at or below the receipt price, or the box does not sell | Not run yet. Planned for 17-19 Dec |
+| C1 | Phones on different networks always agree on the winner and the price | Real-money round, bidders on at least two mobile carriers, screens photographed after the close | Any two screens show a different winner or price after the close | Not run by 19 Dec |
+| C2 | A first-time bidder gets from scanning the code to a placed bid in under 60 seconds, with no help | Stopwatch per bidder, from the scan to the bid showing on the hall screen | The median is over 60 s | Not run by 19 Dec |
+| C3 | With five or more bidders, a real box sells above its receipt price | One bought box, receipt kept, floor set below the receipt so the room decides | The final price is at or below the receipt price, or the box does not sell | Not run by 19 Dec |
 | C4 | A real Al Dhafra seller will put one box up | Ask 2 or 3 sellers in person or by phone, log every answer | No seller we ask says yes | Open. 10 UAE date sellers asked on WhatsApp on 16 Dec, no yes yet. Not all of them are from Al Dhafra |
 | R1 | The relay carries a room of 200 phones without losing a bid | Load test: 200 simulated bidders against our own relay | Any bid accepted by the relay is missing from a screen, or median bid-to-screen time is over 1 s | **Passed on one laptop**, 17 Dec 2026. Not yet tested with real phones on Wi-Fi |
 | D1 | Every official auction day averages above Dh21/kg, a supermarket retail listing | `node data/summarise.js` over [data/auction_days.csv](data/auction_days.csv) | Any usable day is under Dh21/kg | **Failed.** Al Ain, 3 Jan 2025: Dh15.4/kg. Al Dhafra, 17 Oct 2025: about Dh19.8/kg (sales given as "more than Dh72,000"). Both are opening days |
@@ -18,6 +18,10 @@ C3 used to read "sells above its weight times Dh6". A 3 kg box clears that at Dh
 D1 failing is why the opening bid is the seller's own floor and not a suggested price. Auctions do not always beat retail, so the seller decides the least they will take.
 
 **Bug found and fixed before the round (17 Dec 2026).** When two people bid the same amount in the same second, each phone could show a different winner, because the relay stamps whole seconds and each phone hears its own bid first. Over ntfy.sh, five simulated bidders bidding at once left six screens disagreeing in 5 of 5 rounds. Every screen now breaks ties by the same rule (lower amount first, then the relay's message id), so the winner of an exact tie is arbitrary but the same everywhere. After the fix all six screens agreed in the 3 rounds where the relay accepted bids; it refused every bid in the other 2. `node test_auction.js` now checks 2,000 bids heard in 50 different orders. C1 itself still needs the real round.
+
+**Relay blocked, found and fixed on 19 Dec 2026.** ntfy.sh stopped accepting messages from other websites on 16 Dec ([its docs](https://docs.ntfy.sh/publish/#publishing-from-a-website)). On 19 Dec every attempt to open a lot on the live page failed with HTTP 403. We tested the eight other servers on ntfy's public list from our page: six took our messages, and four of those keep them for 12 hours. A lot now opens on the first of those four that works. `node test_relay_pick.js` checks the choice with blocked, dead and forgetful servers.
+
+**One phone, one laptop, 19 Dec 2026.** After the fix, a Galaxy S24 FE and a test bidder on a laptop ran a demo lot over a public server: 4 bids, and the phone, the laptop bidder and the hall screen all showed the same winner at Dh55. Both bidders were us, so this is a check of the software and not a user test. [Video](https://echorover.github.io/going-once/docs/demo.mp4).
 
 ## Pass rules (draft, to be fixed before testing)
 
@@ -31,7 +35,7 @@ These are drafts for Evan to approve. Once approved they are committed and tagge
 6. **R1 passes** if 200 simulated bidders placing 2,000 bids in total lose none, and the median time from a bid's POST to its appearance on a listening screen is under 1 s.
 7. Anything that goes wrong during a round is written down in the round log, even if it makes a claim fail.
 
-## The real-money round (planned for 17-19 Dec)
+## The real-money round (not run by 19 Dec)
 
 **Setup**
 
@@ -58,13 +62,13 @@ These are drafts for Evan to approve. Once approved they are committed and tagge
 
 | Date | Bidders | Carriers | Receipt (Dh) | Floor (Dh) | Final price (Dh) | Above receipt? | All screens agree? | Median scan to bid (s) | Record file |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Not run yet. Planned for 17-19 Dec | | | | | | | | | |
+| Not run by 19 Dec | | | | | | | | | |
 
 **Bidders** (first name only, with consent)
 
 | First name | Relation to us | Carrier | Used it before? | Scan to bid (s) | Bid synced on all screens | Most they would really pay (Dh) | What confused them | What we changed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Not run yet. Planned for 17-19 Dec | | | | | | | | |
+| Not run by 19 Dec | | | | | | | | |
 
 ## Seller answers
 
@@ -88,6 +92,7 @@ Record the answer word for word where possible. First name or business name only
 | Date | Relay | Simulated bidders | Bids sent | Bids lost | Median bid to screen (ms) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 17 Dec 2026 (small check, not the R1 test) | ntfy.sh | 5, on 6 simulated screens, one laptop and one IP | 50 | 0 of the 37 accepted; 13 refused | Not measured | Bids were refused late in the second of two back-to-back runs, which fits the documented 60-request burst per IP. Bidders in a round should be on mobile data, not one shared Wi-Fi |
+| 19 Dec 2026 (small check) | hostux, mzte, envs, tedomum | 1 laptop | 4 each | 0 | 129, 154, 159, 180 | One message at a time from our page, so this is speed and not load |
 | 17 Dec 2026 | Our own, `relay_server.js` | 200, each running the real bidding code, all on one laptop | 2,000 in about 20 s, in groups of four equal bids | 0 (0 of 400,000 deliveries missing) | 36 | 95th percentile 64 ms, slowest 143 ms; all 200 screens agreed. Pass rule 6 was still a draft when this ran. No Wi-Fi or real phones involved |
 
 ## Official auction days

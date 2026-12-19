@@ -4,11 +4,23 @@ A live auction for one box of Liwa dates: the seller sets a floor, the people at
 
 Tatweer Hackathon Edition 2, Track 2 (Community: from visitors to opportunity), Al Dhafra, UAE.
 
-**[Try it](https://echorover.github.io/going-once/)** · **[Evidence and sources](https://echorover.github.io/going-once/evidence.html)** · **[Claims and test plan](EVIDENCE.md)** · **[Auction data](data/)**
+**[Try it](https://echorover.github.io/going-once/)** · **[Evidence and sources](https://echorover.github.io/going-once/evidence.html)** · **[Claims and test plan](EVIDENCE.md)** · **[Auction data](data/)** · **[For the judges](JUDGES.md)** · **[Demo video](https://echorover.github.io/going-once/docs/demo.mp4)**
 
 <img src="docs/phone.jpg" alt="A bidder's phone during a test lot: current bid Dh120, Bidder B leads, 1:06 left, Dh80 above the seller's floor, and buttons to bid Dh130, Dh140 or Dh170" width="300">
 
 > **Real vs simulated.** Real: opening a lot, the code, live bids between phones, the close, the record. Simulated: the two rival bidders in the front-page practice room (labelled on screen) and the test lot in these screenshots (Bidders A to E, one laptop). No real box has been sold yet.
+
+## Changes since Milestone 3
+
+Milestone 3 was due on 15 December. Since then:
+
+- **The opening bid is the seller's own floor.** It used to be a factory price from 2017.
+- **Auction data:** 25 auction days from 5 festival editions, with a source on every row.
+- **Arabic** on the join screen, phone, hall screen and slip.
+- **Tie bug fixed:** same-second bids could show different winners on different phones.
+- **Laptop relay:** the whole auction can run from one laptop with no internet, load-tested with 200 simulated bidders.
+- **Public relay replaced:** ntfy.sh stopped accepting messages from other websites on 16 December, which stopped new lots on the live page. A lot now opens on the first of four public servers that works.
+- **Demo video** and [JUDGES.md](JUDGES.md).
 
 ## Results at a glance
 
@@ -17,7 +29,7 @@ Tatweer Hackathon Edition 2, Track 2 (Community: from visitors to opportunity), 
 | Bidding rules (floor, step, no self-outbid, late-bid extension, close) | Measured: `node test_auction.js` passes |
 | Official auction prices, 24 usable days from 5 festival editions | Collected from published reports, with a source on every row: [data/](data/) |
 | One check on that data failed | Not every auction day beats supermarket retail. Two opening days averaged Dh15 and Dh20 a kilo, under a Dh21 retail listing |
-| Real-money round: 5+ bidders on their own phones, one real box | Not run yet. Planned for 17-19 Dec |
+| Real-money round: 5+ bidders on their own phones, one real box | Not run by 19 Dec |
 | Real date sellers asked whether they would put a box up | 10 UAE date sellers asked on WhatsApp, 16 Dec. No yes yet: one liked the idea and sent us to its management, nine have not answered ([log](EVIDENCE.md#seller-answers)) |
 | Our own relay under load | 200 simulated bidders, 2,000 bids: none lost, median 36 ms from bid to screen, every screen agreed. All on one laptop, so real phones on real Wi-Fi are still to test: `node test_relay_load.js` |
 
@@ -67,9 +79,9 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 
 | Claim | We are wrong if | Result |
 | --- | --- | --- |
-| C1. Phones on different networks always agree on the winner and price | Any two screens disagree after the close | Not run yet. Planned for 17-19 Dec |
-| C2. A first-time bidder goes from scan to first bid in under 60 s, unaided | The median is over 60 s | Not run yet. Planned for 17-19 Dec |
-| C3. With 5+ bidders, a real box sells above its receipt price | It sells at or below the receipt price, or does not sell | Not run yet. Planned for 17-19 Dec |
+| C1. Phones on different networks always agree on the winner and price | Any two screens disagree after the close | Not run by 19 Dec |
+| C2. A first-time bidder goes from scan to first bid in under 60 s, unaided | The median is over 60 s | Not run by 19 Dec |
+| C3. With 5+ bidders, a real box sells above its receipt price | It sells at or below the receipt price, or does not sell | Not run by 19 Dec |
 | C4. A real Al Dhafra seller will put one box up | No seller we ask says yes | Open. 10 asked, no yes yet |
 | D1. Official auction days always average above Dh21/kg retail | Any usable day averages under Dh21/kg | **Failed**: two opening days (Dh15.4 and about Dh20 a kilo) |
 
@@ -80,11 +92,12 @@ Full protocol, draft pass rules and result tables: [EVIDENCE.md](EVIDENCE.md).
 
 ## Feasibility and deployment
 
-- **Cost:** AED 0 for software: static pages, no accounts, no keys, the free public relay ntfy.sh.
+- **Cost:** AED 0 for software: static pages, no accounts, no keys, free public relays.
 - **Kit and people:** one phone or laptop per stall for the hall screen, and one helper to open the lot and start the clock. Bidders use their own phones. No auctioneer.
 - **Money:** none taken. The winner pays by hand, so no fees or payment rules.
 - **Maintenance:** plain HTML, CSS and JavaScript, no build step.
-- **What breaks first: the relay.** ntfy's documented defaults allow 30 open subscriptions per IP, a burst of 60 requests, then one every 5 seconds ([ntfy docs](https://docs.ntfy.sh/config/#rate-limiting)); we could not confirm what ntfy.sh itself runs. If a hall Wi-Fi or a carrier puts many phones behind one public IP, the room could stall at about 30 phones and refuse bids past the burst. The phone says "That bid did not go through"; nothing is miscounted, but the auction slows. Not tested yet.
+- **What breaks first: the relay.** ntfy's documented defaults allow 30 open subscriptions per IP, a burst of 60 requests, then one every 5 seconds ([ntfy docs](https://docs.ntfy.sh/config/#rate-limiting)); we could not confirm what each public server runs. If a hall Wi-Fi or a carrier puts many phones behind one public IP, the room could stall at about 30 phones and refuse bids past the burst. The phone says "That bid did not go through"; nothing is miscounted, but the auction slows. Not tested yet.
+- **If a public server stops working:** each lot opens on the first of four public ntfy servers that accepts it, and the lot's link carries the choice. If a server fails during an auction, that lot stops and has to be opened again.
 - **Fallback, built:** `node relay_server.js` runs the whole auction from one laptop: it serves the site and carries the bids, with no per-phone limit, no install and no internet. Phones join the same Wi-Fi or the laptop's hotspot and scan the code as usual. Bids live in memory, so restarting it ends the auction. Chrome on Android may ask for access to nearby devices when a phone opens a laptop's address; the bidder has to allow it, so say so before the round. With mobile data, the hosted page avoids that step.
 
 ## Scalability
@@ -117,6 +130,7 @@ None lets a family price one box live at their own stall in December. Organisers
 python3 -m http.server 8000     # then open http://localhost:8000
 node test_auction.js            # bidding rules and the 2024 / 2026 festival arithmetic
 node relay_server.js            # the auction from your own laptop; open the address it prints
+node test_relay_pick.js         # which public server a lot opens on
 node test_relay_load.js         # 200 simulated bidders, 2,000 bids, about 30 seconds
 node data/summarise.js          # per-day Dh/kg and Dh/box from data/auction_days.csv
 ```
